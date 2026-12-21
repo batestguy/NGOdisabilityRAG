@@ -49,3 +49,13 @@ tools/a11y_audit/node_modules/
 # Claude Code: per-machine permission state stays local (also in the user's global ignore).
 # .claude/rules/*.md IS committed -- it is shared, path-scoped project guidance (H8c).
 .claude/settings.local.json
+
+# Prototype local env, caches, vector DB, Android build & APKs (Drive D workspace-local)
+.venv-proto/
+.cache/
+proto_agents/vectorstore/
+mobile/.gradle/
+mobile/local.properties
+mobile/app/build/
+mobile/build/
+*.apk

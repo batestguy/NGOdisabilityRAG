@@ -1,4 +1,25 @@
-# HANDOFF — start here (60 seconds, updated 2026-10-25)
+# HANDOFF — start here (60 seconds, updated 2026-12-21)
+
+> **■■ 2026-12-21: NEW PROTOTYPE BRANCH `proto/langgraph-mobile` (PAUSED AT PLAN + SCAFFOLD) ■■**
+>
+> **Branch:** `proto/langgraph-mobile` (cut from `phase11/h8a-accessregs` `ac50ec6`; `main` = `7e778b8` and Render live
+> site are **untouched**). Full playbook and copy-pasteable resume commands:
+> **`docs/phases/20_langgraph_multimodal_android_prototype.md`**.
+> * **What it plans:** (1) 5-node LangGraph multi-agent multimodal chatbot (`proto_agents/`) using **DeepSeek
+>   `deepseek-flash`** (text + image verified live via `GET /models`, HTTP 200, **0 tokens spent**) on top of audited
+>   `src/` + a **local FAISS vector DB** (FastEmbed `BAAI/bge-small-en-v1.5`, hybrid RRF with `PerDocRetriever`), and
+>   (2) a native **Kotlin + Jetpack Compose** installable Android APK (`mobile/`, `ng.drlca.mobile`) tested on Drive D's
+>   `saurara` AVD (`D:\Android\Sdk`, JBR 25 at `D:\Android\android-studio\jbr`, Gradle `9.8.2`, AGP `9.4.1`).
+> * **Drive D install rule (owner, 2026-12-21):** all new prototype tools/venvs/caches/vector DB/Android files stay
+>   inside `D:\NGORAG` (`.venv-proto/`, `.cache/`, `proto_agents/vectorstore/`, `mobile/` — all gitignored).
+> * **Paused per owner request:** 13 `proto_agents/` files + 7 tracked `mobile/` Gradle skeleton files are scaffolded
+>   (**untested, not yet run**). Background pip install into `D:\NGORAG\.venv-proto` was cancelled cleanly mid-install.
+> * **Next session resume:** start at **Step A** of `docs/phases/20_langgraph_multimodal_android_prototype.md`
+>   (finish `.venv-proto`, build FAISS index, export mobile assets, run `test_proto.py`, bounded live smoke, finish
+>   Kotlin UI, build APK, verify on `saurara`).
+> * Existing `2026-10-25` H8 / H6-S / H7 items remain active below.
+
+---
 
 > **■■ 2026-10-25: READ THIS BLOCK FIRST ■■**
 >

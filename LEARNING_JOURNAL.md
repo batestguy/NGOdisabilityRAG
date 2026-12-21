@@ -3728,3 +3728,28 @@ every press.** My check verified the *state*. It never verified the *focus*. Les
   A behavioural test now calls that function for real.
 - The demo also exposed an honest retrieval miss on a natural question. It is written into the README's limits, not
   hidden by choosing better phrasing in silence.
+
+## 2026-12-21 — Planning LangGraph multi-agent multimodal + FAISS + Android APK prototype
+
+- **Framework-change justification (isolated prototype only):** The owner asked to layer LangGraph multi-agent
+  orchestration with multimodal inputs and the DeepSeek API on top of DRLCA, plus build an installable Android APK
+  using tools on Drive D. To protect the audited live site (`main` = `7e778b8`), the custom zero-LangChain `src/`
+  stack, and the pinned `C:\conda-envs\drlca-rag` env, all prototype work sits on a separate branch
+  (`proto/langgraph-mobile`, cut from `phase11/h8a-accessregs` `ac50ec6`) with its own workspace-local env on Drive D
+  (`D:\NGORAG\.venv-proto`, `.cache/`, `proto_agents/vectorstore/`, `mobile/` — all gitignored).
+- **Vector DB / Hybrid RAG choice:** The live site still has no vector DB (TF-IDF only, to stay tiny on Render free).
+  For the prototype, replacing TF-IDF outright would discard audited refusal/citation behaviour, so we chose **hybrid
+  RAG**: local **FAISS** (`IndexFlatIP` over normalized 384-dim vectors) built with offline CPU ONNX **FastEmbed**
+  (`BAAI/bge-small-en-v1.5`, cached inside `D:\NGORAG\.cache\fastembed`), fused via Reciprocal Rank Fusion with
+  audited `src/retrieve.py::PerDocRetriever`. `MIN_SCORE = 0.10`, `NO_ANSWER_SENTENCE`, `rag.verify_citations()`, and
+  DRAC Toll-Free `08000-3000-100` first are all preserved.
+- **Pre-flight discoveries:** `DEEPSEEK_API_KEY` is set and `GET https://api.deepseek.com/models` (HTTP 200, zero tokens)
+  showed `deepseek-flash` supports `["text", "image"]` inputs (pay-as-you-go; owner authorized bounded prototype use).
+  Drive D already has `D:\Android\Sdk` (`platforms/android-37.0`, `build-tools/36.0.0`, `emulator`, `platform-tools`),
+  AVD `saurara`, and Android Studio's OpenJDK 25 (`D:\Android\android-studio\jbr` with `javac.exe`). System `JAVA_HOME`
+  points to a JRE 17 without `javac`, so Gradle must override `JAVA_HOME`. Cached `%USERPROFILE%\.gradle` holds Gradle
+  `9.8.2`, AGP `9.4.1` (built-in Kotlin — do not apply `org.jetbrains.kotlin.android`), and Kotlin `2.2.10`.
+- **Paused per owner request:** Stopped creating files right after scaffolding `proto_agents/` (13 files) and the
+  `mobile/` Gradle skeleton (7 tracked files + gitignored `local.properties`). Cancelled the in-progress `.venv-proto`
+  pip install cleanly. Wrote the full resume playbook at `docs/phases/20_langgraph_multimodal_android_prototype.md`.
+  **Zero prototype tests have been run and zero DeepSeek tokens were spent.**

@@ -1,4 +1,4 @@
-# STATUS — current state (updated 2026-10-25)
+# STATUS — current state (updated 2026-12-21)
 
 Current state only. Replace lines; do not append history. Dated history to 2026-10-22:
 `docs/history/status_history.md`. Phase records: `docs/phases/`. Narrative: `LEARNING_JOURNAL.md`.
@@ -56,5 +56,11 @@ Current state only. Replace lines; do not append history. Dated history to 2026-
 - **Deferred:** NGO directory growth past 20 (no Facebook route). Old owner items (demo GIF encode, LinkedIn) are in `docs/history/status_history.md`; still wanted?
 - **Small:** NVDA listen-through of radio + skip link · best-practice `heading-order` (H1 → H3) ·
   Cedar RECHECK · Streamlit 1.66 bump (`aria-expanded` migration).
-- **Unmerged branches:** `phase11/h8a-sources` (dossier + Regs PDF + H9 playbook) and `phase11/h8a-accessregs` (built on it;
-  + H8a.1 questions + H8a.2 v3 corpus). Both pushed; merging redeploys, so bundle with the H8a code.
+- **Planned prototype (2026-12-21, paused at plan + scaffold, untested): `proto/langgraph-mobile`** —
+  `docs/phases/20_langgraph_multimodal_android_prototype.md`. 5-node LangGraph multi-agent multimodal backend
+  (`proto_agents/`, DeepSeek `deepseek-flash` verified live with text+image, 0 calls spent) + local FAISS hybrid RAG
+  (FastEmbed `BAAI/bge-small-en-v1.5`, Drive D workspace-local) + native Kotlin/Compose Android APK (`mobile/`, Drive D
+  `saurara` emulator). Live `main` and `C:\conda-envs\drlca-rag` untouched; resume at Step A of playbook 20.
+- **Unmerged branches:** `phase11/h8a-sources` (dossier + Regs PDF + H9 playbook), `phase11/h8a-accessregs` (built on it;
+  + H8a.1 questions + H8a.2 v3 corpus), and `proto/langgraph-mobile` (built on `phase11/h8a-accessregs`; prototype plan
+  + scaffold). All pushed; merging `main` redeploys, so keep prototype separate.
