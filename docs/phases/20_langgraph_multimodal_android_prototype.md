@@ -52,8 +52,14 @@ Everything below was verified directly on this machine before writing the plan:
 - **Never** `pip install` into `C:\conda-envs\drlca-rag`, `ds-general`, `base`, or system Python.
 - **Note on interrupted install (2026-12-21):** Background creation/pip-install into `D:\NGORAG\.venv-proto` (`proto_agents/requirements-proto.txt`) was in its final `Installing collected packages:` phase when paused at owner request and was cancelled cleanly. Re-run Step A below next session to finish and verify it cleanly.
 
-### Corpus Size Check (verified 2026-12-21)
-- Processed v3 texts + `data/ngo.csv` fit comfortably under 1 MB (all processed texts total ~850 KB), so they bundle cleanly inside `mobile/app/src/main/assets/` for true zero-network offline fallback on any Android phone.
+### Corpus & Offline Asset Size Check (verified 2026-12-21)
+- Processed v3 texts + `data/ngo.csv` fit comfortably under 1 MB (all processed texts total ~850 KB).
+- **Updated 2026-12-21 (owner decision):** the phone APK also bundles the full on-device hybrid semantic search package (generated locally into gitignored `mobile/app/src/main/assets/vectorstore/` and `legal_v3.db` before `gradlew assembleDebug`):
+  - `legal_v3.db` (pre-built SQLite FTS5 word-search DB): ~1.2 MB
+  - `embeddings_v3.f32` (2,355 × 384 L2-normalized float32 vectors): ~3.62 MB
+  - `vocab.txt` (WordPiece tokenizer vocabulary): ~232 KB
+  - `model_optimized.onnx` (quantized `BAAI/bge-small-en-v1.5` encoder): ~33–67 MB
+  - Expected final `.apk` size: roughly **55–85 MB** (trading download size for instant 100% offline semantic + lexical legal search from the first second after install).
 
 ---
 
@@ -78,7 +84,7 @@ flowchart TD
     subgraph Phone["Android App (Kotlin + Jetpack Compose APK)"]
         UI["Chat / Help & NGOs / Settings UI\n(TalkBack, High-Contrast, Font Scale, EN/HA/IG/YO)"]
         MM["Native Multimodal\nCamera/Gallery · PDF Picker · SpeechRecognizer · TTS"]
-        OFF["Bundled Offline Assets (< 1 MB)\nngo_verified.json · legal_corpus_v3.json"]
+        OFF["Bundled Offline Hybrid RAG (~55-85 MB APK)\nSQLite FTS5 (legal_v3.db) · embeddings_v3.f32\nONNX Runtime (bge-small-en-v1.5) · ngo_verified.json"]
         DIAL["Always-On Top Banner\nCall DRAC 08000-3000-100"]
         UI <--> MM
         UI <--> OFF
@@ -123,9 +129,19 @@ flowchart TD
   - Offline mode (`use_llm=False`) returns verbatim excerpts with `answer=None` — never fabricated prose.
 
 ### Native Android Phone App (`mobile/`, `applicationId = "ng.drlca.mobile"`)
-- **Stack:** Kotlin + Jetpack Compose + Material 3, OkHttp `4.12.0`, Kotlin Coroutines `1.10.2`, `org.json` (lightweight, zero heavy reflection/serialization bloat).
+- **Stack:** Kotlin + Jetpack Compose + Material 3, OkHttp `4.12.0`, Kotlin Coroutines `1.10.2`, `org.json`, **`com.microsoft.onnxruntime:onnxruntime-android:1.32.0`** (16 KB memory page-size aligned for Android 16/17).
 - **Build pins:** Gradle `9.8.2`, AGP `9.4.1` (**built-in Kotlin — do NOT apply `org.jetbrains.kotlin.android`**), Compose Compiler `2.2.10`, `compileSdk = 37`, `targetSdk = 36`, `minSdk = 26`.
-- **Offline-first bundling:** `ngo_verified.json` (DRAC + 20 verified NGOs) and `legal_corpus_v3.json` (v3 chunks + status notes + notice + refusal message) bundled in `app/src/main/assets/` (< 1 MB).
+- **Android APK packaging guardrails (`mobile/app/build.gradle.kts`):**
+  - `androidResources { noCompress += listOf("onnx", "f32", "db") }` (allows direct memory-mapping from APK without inflating runtime extraction).
+  - `ndk { abiFilters += listOf("arm64-v8a", "x86_64") }` (covers modern Android phones + the `x86_64` `saurara` emulator while dropping legacy 32-bit binaries).
+- **On-device offline hybrid RAG architecture (updated 2026-12-21 after industry research):**
+  - *Why evaluated options lost:* `sqlite-vec` requires bundling custom native C `.so` extensions per ABI; ObjectBox HNSW excels at tens of thousands of mutable user records but adds a separate NoSQL engine + AGP 9 legacy-kapt/KSP complexity. Play Asset Delivery / on-demand Wi-Fi download is standard for Play Store (~12 MB base APK), **but the owner chose bundling directly inside the APK** so direct-shared APKs work 100% offline from second one.
+  - **SQLite FTS5 (`assets/legal_v3.db`):** pre-built on PC at export time (`chunks` + `chunks_fts` virtual table) — zero indexing work or battery drain on the phone.
+  - **Precomputed vectors (`assets/vectorstore/embeddings_v3.f32`):** 2,355 L2-normalized 384-dim little-endian float32 vectors (~3.62 MB) exported verbatim from the same `BAAI/bge-small-en-v1.5` embeddings used by the server's FAISS index, plus `manifest.json` (`corpus_sha256`, `count=2355`, `dim=384`).
+  - **Query encoder:** `onnxruntime-android:1.32.0` + pure-Kotlin `BertWordPieceTokenizer.kt` (`vocab.txt`, `input_ids`, `attention_mask`, `token_type_ids`, max 128 tokens) → CLS token pooling (`output[0][0]`) → L2 normalize → exact pure-Kotlin dot-product scan over `FloatBuffer` (**< 3 ms**, mathematically identical to `faiss.IndexFlatIP`, zero C++ FAISS NDK complexity) → **Reciprocal Rank Fusion** with SQLite FTS5 lexical hits.
+  - **Memory discipline:** lazy-initialize `OrtSession` only on the first offline search (keeps cold app launch fast and RAM under ~100–150 MB on 4–6 GB devices).
+  - **Offline vs Online boundary:** With zero internet, the phone runs full hybrid meaning + word search over all 4 legal documents (exact cited excerpts + Accessibility Regulations status note), all 20 verified NGOs, and one-tap DRAC Toll-Free `08000-3000-100`. Only DeepSeek conversational prose and photo-vision analysis require internet.
+- **Bundled offline NGO & metadata assets:** `ngo_verified.json` (DRAC + 20 verified NGOs) and `legal_corpus_v3.json` (v3 metadata / status notes / notice / refusal message). Note: `assets/vectorstore/` and `assets/legal_v3.db` are **gitignored** and generated locally before building the APK.
 - **Accessibility & UI:**
   - Always-on-top **DRAC Toll-Free `08000-3000-100`** banner with one-tap `ACTION_DIAL` (`tel:080003000100`, >= 48dp touch target, TalkBack heading) + not-legal-advice notice.
   - 3 bottom tabs: **Chat**, **Help & NGOs**, **Settings**.
@@ -166,18 +182,26 @@ flowchart TD
 **`.gitignore`:** updated to ignore `.venv-proto/`, `.cache/`, `proto_agents/vectorstore/`, `mobile/.gradle/`, `mobile/local.properties`, `mobile/app/build/`, `mobile/build/`, `*.apk`.
 
 ### Still remaining to create next session
+- **Android Gradle updates** (to make next session):
+  - Add `com.microsoft.onnxruntime:onnxruntime-android:1.32.0` to `mobile/gradle/libs.versions.toml` and `mobile/app/build.gradle.kts`.
+  - Add `androidResources { noCompress += listOf("onnx", "f32", "db") }` and `ndk { abiFilters += listOf("arm64-v8a", "x86_64") }` to `mobile/app/build.gradle.kts`.
+- **Backend export extension** (to make next session):
+  - Extend `proto_agents/export_mobile_assets.py` to also build `mobile/app/src/main/assets/legal_v3.db` (SQLite FTS5) and export `mobile/app/src/main/assets/vectorstore/{embeddings_v3.f32, model_optimized.onnx, vocab.txt, manifest.json}` from the built FAISS store + `D:\NGORAG\.cache\fastembed`.
 - **Android XML resources** (`mobile/app/src/main/res/`):
   - `xml/network_security_config.xml` (cleartext allowed for `10.0.2.2`, `localhost`, `127.0.0.1`, local LAN dev)
   - `xml/file_paths.xml` (`cache-path` for `FileProvider` camera photos)
   - `values/strings.xml`, `values/themes.xml`
 - **Android Kotlin source** (`mobile/app/src/main/java/ng/drlca/mobile/`):
   - `data/Models.kt`, `data/OfflineRepository.kt`, `data/ApiClient.kt`
+  - `data/BertWordPieceTokenizer.kt`, `data/OnDeviceVectorStore.kt`, `data/LocalSqliteSearch.kt` (on-device hybrid RAG)
   - `ui/I18n.kt`, `ui/Theme.kt`, `ui/HelplineBanner.kt`, `ui/ChatScreen.kt`, `ui/NgoDirectoryScreen.kt`, `ui/SettingsScreen.kt`
   - `MainViewModel.kt`, `MainActivity.kt`
-- **Android unit tests:** `mobile/app/src/test/java/ng/drlca/mobile/OfflineRepositoryTest.kt`
-- **Android assets** (generated by running `export_mobile_assets.py`):
+- **Android unit tests:** `mobile/app/src/test/java/ng/drlca/mobile/OfflineRepositoryTest.kt` (include parity test verifying on-device cosine ranking matches Python FAISS — e.g. `[Act cl. 29]` for `"refuse to hire me because I'm blind"`).
+- **Android assets** (generated locally by running `export_mobile_assets.py` **after** `build_vectorstore.py`):
   - `mobile/app/src/main/assets/ngo_verified.json`
   - `mobile/app/src/main/assets/legal_corpus_v3.json`
+  - `mobile/app/src/main/assets/legal_v3.db` *(gitignored)*
+  - `mobile/app/src/main/assets/vectorstore/{embeddings_v3.f32, model_optimized.onnx, vocab.txt, manifest.json}` *(gitignored)*
 - **Gradle wrapper:** generate `gradlew.bat` + `gradle/wrapper/*` using the cached Gradle `9.8.2` binary.
 - **Short READMEs:** `proto_agents/README.md` and `mobile/README.md`.
 
@@ -207,11 +231,13 @@ D:\NGORAG\.venv-proto\Scripts\python.exe proto_agents\build_vectorstore.py
 ```
 Check: prints chunk counts for all 4 docs, writes `proto_agents\vectorstore\faiss_v3.index` + `chunks_v3.json`, and sanity query `"Can my employer refuse to hire me because I'm blind?"` surfaces `[Act cl. 29]`.
 
-### Step C — Export Bundled Offline Android Assets
+### Step C — Export Bundled Offline Android Assets (MUST run after Step B)
 ```powershell
 D:\NGORAG\.venv-proto\Scripts\python.exe proto_agents\export_mobile_assets.py
 ```
-Check: writes `ngo_verified.json` (21 rows: DRAC + 20 verified NGOs) and `legal_corpus_v3.json` (< 1 MB total); DRAC `08000-3000-100` is row 0; removed WhatsApp `08000-3000-10` is absent.
+Check:
+- Writes `ngo_verified.json` (21 rows: DRAC + 20 verified NGOs) and `legal_corpus_v3.json`; DRAC `08000-3000-100` is row 0; removed WhatsApp `08000-3000-10` is absent.
+- Builds `mobile\app\src\main\assets\legal_v3.db` (SQLite FTS5) and copies `embeddings_v3.f32` (~3.62 MB), `model_optimized.onnx`, `vocab.txt`, and `manifest.json` into `mobile\app\src\main\assets\vectorstore\` (both gitignored).
 
 ### Step D — Run Offline Backend Tests + Bounded Live DeepSeek Smoke
 ```powershell
@@ -259,9 +285,10 @@ D:\NGORAG\.venv-proto\Scripts\python.exe -m uvicorn proto_agents.api:app --host 
 & "D:\Android\Sdk\platform-tools\adb.exe" install -r D:\NGORAG\mobile\app\build\outputs\apk\debug\app-debug.apk
 & "D:\Android\Sdk\platform-tools\adb.exe" shell am start -n ng.drlca.mobile/.MainActivity
 ```
-4. Capture 4 screenshots via `adb exec-out screencap -p > <path>` and inspect visually:
+4. Capture 5 screenshots via `adb exec-out screencap -p > <path>` and inspect visually:
    - **Launch screen:** DRAC Toll-Free `08000-3000-100` banner + not-legal-advice notice, zero crashes (`adb logcat -d *:E`).
    - **Live Chat turn:** reaches `http://10.0.2.2:8000/chat`, shows multi-agent badges, cited answer, expandable excerpts, NGO card.
+   - **Offline Semantic Search (backend OFF / Airplane Mode):** query `"Can my employer refuse to hire me because I'm blind?"` completely offline on `saurara` and confirm `[Act cl. 29]` surfaces via bundled SQLite FTS5 + ONNX Runtime vectors!
    - **Help & NGOs tab:** DRAC first + 20 verified Nigerian NGOs, offline search/filter.
    - **Settings tab:** High-Contrast toggle + larger font + live **Test Connection** green status.
 5. For a **physical Android phone**: copy `app-debug.apk` onto the phone and install; airplane mode works offline automatically; on the same Wi-Fi, set Settings → Backend URL to `http://<PC-LAN-IP>:8000`.
@@ -282,25 +309,29 @@ C:\conda-envs\drlca-rag\python.exe scripts\audit_fixed_text.py
 ## 5. Pitfalls, Non-Negotiables & Re-Plan Triggers
 
 - **AGP 9.4.1 built-in Kotlin:** Never apply `org.jetbrains.kotlin.android` in `mobile/app/build.gradle.kts` (build fails). Use only `com.android.application` + `org.jetbrains.kotlin.plugin.compose`.
+- **ONNX Runtime Android 16 KB page alignment:** Always pin `com.microsoft.onnxruntime:onnxruntime-android:1.32.0` (`>= 1.23.2` required for Android 16/17 16 KB ELF alignment).
+- **Do not compress bundled AI/DB assets:** Set `androidResources { noCompress += listOf("onnx", "f32", "db") }` so Android can memory-map them cleanly without inflating storage/RAM.
+- **Lazy `OrtSession` init:** Initialize ONNX Runtime only on first offline search (not `onCreate`), keeping RAM under ~100–150 MB on 4–6 GB devices.
 - **JRE 17 vs JBR 25:** System `JAVA_HOME` has no `javac`. Always override `$env:JAVA_HOME = "D:\Android\android-studio\jbr"`.
 - **Emulator loopback:** Use `http://10.0.2.2:8000` (not `localhost:8000`) inside the Android app default URL.
 - **Image upload call count:** In `proto_agents/graph.py`, `needs_llm_triage` calls the DeepSeek supervisor whenever an attachment is present, even if keyword cues already matched — so `smoke_deepseek.py` call 3 may consume 2 calls instead of 1 (4 total instead of 3). Confirm or narrow `needs_llm_triage` before running live smoke if enforcing a strict 3-call cap.
-- **Never commit:** `scripts/eval_tmp.json`, `.venv-proto/`, `.cache/`, `proto_agents/vectorstore/`, `mobile/local.properties`, `mobile/.gradle/`, `mobile/app/build/`, or `*.apk`.
+- **Never commit:** `scripts/eval_tmp.json`, `.venv-proto/`, `.cache/`, `proto_agents/vectorstore/`, `mobile/app/src/main/assets/vectorstore/`, `mobile/app/src/main/assets/legal_v3.db`, `mobile/local.properties`, `mobile/.gradle/`, `mobile/app/build/`, or `*.apk`.
 - **Helpline invariant:** DRAC Toll-Free `08000-3000-100` only, always first; never re-add WhatsApp `08000-3000-10`.
 - **No silent deploy:** Never push/merge to `main` without explicit owner authorization.
 - **Re-plan triggers:**
   - Wheel conflict between `fastembed`, `faiss-cpu`, `onnxruntime`, and `numpy 2.x` in `D:\NGORAG\.venv-proto`.
-  - Gradle `9.8.2` + AGP `9.4.1` + JBR 25 incompatibility with Compose BOM `2025.05.00` or `compileSdk = 37`.
+  - Gradle `9.8.2` + AGP `9.4.1` + JBR 25 incompatibility with Compose BOM `2025.05.00`, `onnxruntime-android:1.32.0`, or `compileSdk = 37`.
   - `deepseek-flash` rejecting base64 `image_url` data URIs through `langchain-openai` (switch to raw `openai` SDK or `langchain-deepseek` block format).
   - `saurara` emulator failing to boot (virtualization / RAM / Drive D space).
 
 ## 6. Exit Gates (When Resumed)
 - [ ] `D:\NGORAG\.venv-proto` clean install + imports OK (Drive D only; `drlca-rag` untouched).
 - [ ] `proto_agents\vectorstore\faiss_v3.index` + `chunks_v3.json` built & `[Act cl. 29]` semantic sanity check passes.
+- [ ] `export_mobile_assets.py` generates `legal_v3.db` + `assets/vectorstore/{embeddings_v3.f32, model_optimized.onnx, vocab.txt, manifest.json}` cleanly (gitignored).
 - [ ] `proto_agents\test_proto.py` 100% PASS (offline, zero API spend).
 - [ ] `proto_agents\smoke_deepseek.py --live-deepseek` PASS (<= 3–4 calls, 100% `number_ok=True` citations, vision verified).
-- [ ] `mobile\app\build\outputs\apk\debug\app-debug.apk` built + `OfflineRepositoryTest` PASS.
-- [ ] 4 `saurara` emulator screenshots inspected cleanly with zero crashes.
+- [ ] `mobile\app\build\outputs\apk\debug\app-debug.apk` (~55–85 MB) built + `OfflineRepositoryTest` (incl. on-device vector parity) PASS.
+- [ ] 5 `saurara` emulator screenshots inspected cleanly with zero crashes, **including Airplane-Mode / backend-OFF semantic search returning `[Act cl. 29]`**.
 - [ ] Existing `drlca-rag` suites (`03`, `04`, `05`, `09_ops`, `audit_corpus`, `audit_fixed_text`) all PASS.
 - [ ] `proto_agents/README.md` + `mobile/README.md` added.
 

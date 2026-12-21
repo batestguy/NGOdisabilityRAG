@@ -12,6 +12,9 @@
 >   `saurara` AVD (`D:\Android\Sdk`, JBR 25 at `D:\Android\android-studio\jbr`, Gradle `9.8.2`, AGP `9.4.1`).
 > * **Drive D install rule (owner, 2026-12-21):** all new prototype tools/venvs/caches/vector DB/Android files stay
 >   inside `D:\NGORAG` (`.venv-proto/`, `.cache/`, `proto_agents/vectorstore/`, `mobile/` — all gitignored).
+> * **On-device vector DB bundled (owner, 2026-12-21):** the Android APK will also bundle offline hybrid search
+>   (`legal_v3.db` SQLite FTS5 + `embeddings_v3.f32` 3.62 MB + quantized `model_optimized.onnx` via
+>   `onnxruntime-android:1.32.0`, ~55–85 MB APK, assets gitignored) so semantic legal search works 100% offline.
 > * **Paused per owner request:** 13 `proto_agents/` files + 7 tracked `mobile/` Gradle skeleton files are scaffolded
 >   (**untested, not yet run**). Background pip install into `D:\NGORAG\.venv-proto` was cancelled cleanly mid-install.
 > * **Next session resume:** start at **Step A** of `docs/phases/20_langgraph_multimodal_android_prototype.md`

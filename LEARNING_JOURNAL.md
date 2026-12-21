@@ -3753,3 +3753,10 @@ every press.** My check verified the *state*. It never verified the *focus*. Les
   `mobile/` Gradle skeleton (7 tracked files + gitignored `local.properties`). Cancelled the in-progress `.venv-proto`
   pip install cleanly. Wrote the full resume playbook at `docs/phases/20_langgraph_multimodal_android_prototype.md`.
   **Zero prototype tests have been run and zero DeepSeek tokens were spent.**
+- **On-device offline vector DB decision (same day, after researching Android RAG norms):** Evaluated SQLite FTS5 +
+  precomputed vector scan in pure Kotlin vs `sqlite-vec` C extension vs ObjectBox HNSW, and bundled APK vs Play Asset
+  Delivery on-demand download. Because the v3 legal corpus is static and small (2,355 × 384 float32 = ~3.62 MB), the
+  owner chose **bundling directly inside the APK** (~55–85 MB total) using pre-built **SQLite FTS5** (`legal_v3.db`) +
+  **pure-Kotlin dot-product** (< 3 ms, matching `faiss.IndexFlatIP` identically, zero native C plugin fragility) +
+  **`onnxruntime-android:1.32.0`** (16 KB page-size aligned) with quantized `BAAI/bge-small-en-v1.5`, lazy-loaded on
+  first offline search. Generated model/vector/DB assets stay gitignored (`assets/vectorstore/`, `assets/legal_v3.db`).

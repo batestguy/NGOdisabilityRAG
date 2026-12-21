@@ -60,7 +60,8 @@ Current state only. Replace lines; do not append history. Dated history to 2026-
   `docs/phases/20_langgraph_multimodal_android_prototype.md`. 5-node LangGraph multi-agent multimodal backend
   (`proto_agents/`, DeepSeek `deepseek-flash` verified live with text+image, 0 calls spent) + local FAISS hybrid RAG
   (FastEmbed `BAAI/bge-small-en-v1.5`, Drive D workspace-local) + native Kotlin/Compose Android APK (`mobile/`, Drive D
-  `saurara` emulator). Live `main` and `C:\conda-envs\drlca-rag` untouched; resume at Step A of playbook 20.
+  `saurara` emulator) with bundled **on-device SQLite FTS5 + ONNX vector search** (~55–85 MB APK, instant offline). Live
+  `main` and `C:\conda-envs\drlca-rag` untouched; resume at Step A of playbook 20.
 - **Unmerged branches:** `phase11/h8a-sources` (dossier + Regs PDF + H9 playbook), `phase11/h8a-accessregs` (built on it;
   + H8a.1 questions + H8a.2 v3 corpus), and `proto/langgraph-mobile` (built on `phase11/h8a-accessregs`; prototype plan
   + scaffold). All pushed; merging `main` redeploys, so keep prototype separate.

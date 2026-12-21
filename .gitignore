@@ -54,6 +54,8 @@ tools/a11y_audit/node_modules/
 .venv-proto/
 .cache/
 proto_agents/vectorstore/
+mobile/app/src/main/assets/vectorstore/
+mobile/app/src/main/assets/legal_v3.db
 mobile/.gradle/
 mobile/local.properties
 mobile/app/build/
