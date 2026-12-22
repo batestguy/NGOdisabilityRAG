@@ -3539,3 +3539,17 @@ every press.** My check verified the *state*. It never verified the *focus*. Les
 - "Same counts" was checked like for like: HEAD in a detached worktree and the branch, on two local ports, through the
   same axe matrix and focus probes. Comparing against counts recorded on another day would have mixed in Streamlit and
   bridge changes.
+
+## 2026-12-22 — Live Streamlit polish, 5 languages, DeepSeek stdlib & 10-chat Flutterwave gate
+
+- Ported ONLY the Streamlit polish from `proto/langgraph-mobile` onto `main` (corpus stays v2: Disability Act 2018,
+  1999 Constitution, and the official Disability Act Factsheet; NO Accessibility Regulations 2023, NO `proto_agents/`,
+  NO `mobile/`).
+- Added stdlib-only DeepSeek (`deepseek-flash`) alongside Gemini free tier in `src/rag.py` (`requirements.txt`
+  unchanged, zero new dependencies), 5 interface languages (`en/pcm/ha/ig/yo`) + all 21 NGO descriptions translated via
+  `static/i18n.json` (org names & phones verbatim), 3 tabs (`Chat | Help & NGOs | About & Support`), Robolexi welcome
+  card with **JJMB Data Science Hub** above **Impact Mosaic**, Jerry Zachary Bannister bio/photo/links, `✚ New chat`
+  inside Chat, safe single-number `tel:` links, `DRLCA_DEEPSEEK_DAILY_CAP` (default `100`), and a 10-chat session limit
+  (`DRLCA_FREE_CHAT_LIMIT`, default `10`) with Flutterwave support link and optional `DRLCA_SUPPORTER_CODE`.
+- Verified ALL CI offline suites on `main`: `import app`, `test_phase03`, `test_phase04`, `test_phase05`,
+  `test_phase09_ops`, `audit_corpus`, `audit_corpus --corpus=v1`, `bench_phase01` — ALL PASS (`exit 0`).

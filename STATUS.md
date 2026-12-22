@@ -1,16 +1,23 @@
-# STATUS — current state (updated 2026-10-22)
+# STATUS — current state (updated 2026-12-22)
 
 Current state only. Replace lines; do not append history. Dated history to 2026-10-22:
 `docs/history/status_history.md`. Phase records: `docs/phases/`. Narrative: `LEARNING_JOURNAL.md`.
 
 ## Live
 
-- **https://ngodisabilityrag.onrender.com** (Render free, `srv-dah26opt0dsc73e9a350`), `main` = `0eb8959`
-  (PR #19, deployed and live-smoked 2026-10-21).
-- Multi-turn chat; helplines first on the page and on every turn; offline by default; Gemini AI expander
-  opt-in, default OFF (`cite-strict-v3` / `chat-cite-strict-v2`, "recommendable" per Phase G).
+- **https://ngodisabilityrag.onrender.com** (Render free, `srv-dah26opt0dsc73e9a350`), deploying Streamlit polish
+  update (2026-12-22): 3 tabs (`Chat | Help & NGOs | About & Support`), Robolexi welcome card with **JJMB Data
+  Science Hub** above **Impact Mosaic**, creator bio/photo/links, 5 interface languages (`en/pcm/ha/ig/yo`) + all
+  21 NGO descriptions translated via `static/i18n.json` (org names & phones verbatim), stdlib-only DeepSeek
+  (`deepseek-flash`) alongside Gemini free tier (`DRLCA_DEEPSEEK_DAILY_CAP`, default `100`), safe single-number
+  `tel:` links, and a 10-chat session limit (`DRLCA_FREE_CHAT_LIMIT`, default `10`) with Flutterwave support link
+  and optional `DRLCA_SUPPORTER_CODE`. `requirements.txt` unchanged (zero new packages).
+- Multi-turn chat; helplines first on the page and on every turn (DRAC Toll-Free `08000-3000-100` only); offline
+  by default; AI expander opt-in, default OFF (`cite-strict-v3` / `chat-cite-strict-v2`).
 - Corpus v2 (Act gazette-OCR, clause-aligned, cl.1/12/20 corrections signed; Constitution; Factsheet).
   Retrieval `k=4/doc, top_n=12`, hand `SYNONYMS` + OOV bridge, `MIN_SCORE = 0.10`.
+- **Android phone app (`Robolexi-phone-arm64.apk`)** remains on separate branch `proto/langgraph-mobile`
+  (with corpus v3 Accessibility Regulations 2023 + offline SQLite FTS5 / ONNX vector search).
 - NGO directory: 20 verified orgs, 6 zones, filter/sort (H3). Cedar Foundation = RECHECK (website blank).
 - Accessibility: WCAG 2.2 AA audit (H2) + leftovers fixed (skip link, landmarks, native route radio,
   single-name slider, read-aloud follows NGO filter). Axe WCAG 0 except one Streamlit-internal node.

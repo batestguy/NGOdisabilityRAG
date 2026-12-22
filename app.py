@@ -10,6 +10,7 @@ Import-safe: all Streamlit calls live inside run()/render helpers. `python -c
 bottom only runs the UI under `streamlit run` / `__main__`.
 """
 
+import hmac
 import html
 import json
 import os
@@ -23,10 +24,12 @@ import chat  # noqa: E402  (contextualise / merge_help_slots / drift -- offline,
 from chat import TurnPayload  # noqa: E402  (the stored unit of conversation)
 import telemetry  # noqa: E402  (H7: counts-only stdout lines; no network, no file)
 from ngo import DRAC_TOLLFREE, N_HELPLINES  # noqa: E402
-# Interface-language switcher (owner 2026-10-25): chrome only, never the law.
+from rag import (  # noqa: E402
+    DEEPSEEK_MODEL, is_deepseek_configured, is_gemini_configured)
+# Interface-language switcher (owner 2026-10-25, extended to 5 langs 2026-12-22).
 from ui_i18n import (  # noqa: E402
-    LANG_CODES, LANG_KEY, LANG_LABEL, LANG_NAMES, UI_TRANSLATION_CAVEAT, T,
-    current_lang)
+    LANG_CODES, LANG_KEY, LANG_LABEL, LANG_NAMES, LEGAL_INFO_NOTICE_PCM,
+    UI_TRANSLATION_CAVEAT, T, current_lang, translate_ngo_row)
 # H8b (2026-10-22): the shared render helpers live in src/ui_render.py. Every
 # moved name is re-exported here so `app.<name>` (scripts, test_phase05) and
 # inspect.getsource(app.<name>) keep working. ui_render never imports app.
@@ -46,6 +49,75 @@ from ui_render import (  # noqa: E402,F401
 HELPLINE_BANNER_TEXT = (
     "National helpline (always first): DRAC Toll-Free %s" % DRAC_TOLLFREE
 )
+
+FLUTTERWAVE_DONATE_URL = "https://flutterwave.com/donate/gmyzcbwwzafs"
+GITHUB_URL = "https://github.com/batestguy"
+CREATOR_EMAIL = "batesthommie@gmail.com"
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+FREE_CHAT_LIMIT = max(1, int(os.environ.get("DRLCA_FREE_CHAT_LIMIT", "10")))
+DEEPSEEK_DAILY_CAP = max(1, int(os.environ.get("DRLCA_DEEPSEEK_DAILY_CAP", "100")))
+
+
+def available_ai_providers() -> list[str]:
+    """Configured AI providers in priority order (DeepSeek first when keyed)."""
+    out = []
+    if is_deepseek_configured():
+        out.append("deepseek")
+    if is_gemini_configured():
+        out.append("gemini")
+    return out or ["gemini"]
+
+
+def deepseek_daily_remaining(path=None) -> int:
+    """Remaining DeepSeek calls before hitting DEEPSEEK_DAILY_CAP (floor 0)."""
+    used = int(quota_log_counts(path).get(DEEPSEEK_MODEL, 0))
+    return max(0, DEEPSEEK_DAILY_CAP - used)
+
+
+def chat_limit_reached(chat_count: int, unlocked: bool) -> bool:
+    """True once the user has hit FREE_CHAT_LIMIT without a supporter unlock."""
+    return int(chat_count) >= FREE_CHAT_LIMIT and not bool(unlocked)
+
+
+def check_supporter_code(code: str) -> bool:
+    """Constant-time check against optional DRLCA_SUPPORTER_CODE env var."""
+    expected = os.environ.get("DRLCA_SUPPORTER_CODE", "").strip()
+    given = (code or "").strip()
+    if not expected or not given:
+        return False
+    return hmac.compare_digest(given, expected)
+
+
+def _clean_user_name(raw: str) -> str:
+    """Optional display name sanitizer (letters, spaces, hyphen, apostrophe)."""
+    if not raw or any(ch in raw for ch in ("\n", "\r", "\t", "[", "]", "{", "}")):
+        return ""
+    cleaned = " ".join(raw.strip().split())
+    if not cleaned or len(cleaned) > 32 or len(cleaned.split()) > 3:
+        return ""
+    if not all(ch.isalpha() or ch in (" ", "-", "'", "\u2019") for ch in cleaned):
+        return ""
+    return cleaned
+
+
+def _first_tel_href(phone: str) -> str:
+    """Extract the first dialable phone number so multi-number rows never concat."""
+    first = re.split(r"[;/]", str(phone or ""))[0]
+    first = first.replace("(0)", "")
+    cleaned = re.sub(r"[^0-9+]", "", first)
+    return "tel:" + cleaned if cleaned else ""
+
+
+def _reset_chat_session() -> None:
+    """Clear conversation turns while keeping language, name & session chat count."""
+    st = _st()
+    st.session_state["turns"] = []
+    st.session_state["pending"] = ""
+    st.session_state["explicit"] = "auto"
+    st.session_state["submitted"] = False
+    for k in [k for k in st.session_state
+              if str(k).startswith(TURN_WIDGET_PREFIXES)]:
+        del st.session_state[k]
 
 
 def helpline_banner_markdown() -> str:
@@ -396,11 +468,12 @@ def resolve_mode(question: str, explicit: str = "auto", route_fn=None) -> dict:
 
 def answer_legal(question: str, retriever=None, plain: bool = False,
                  use_llm: bool = False, history=None,
-                 retrieval_query: str | None = None) -> dict:
-    """Thin wrapper over rag.ask so the plain-language flag threads through.
+                 retrieval_query: str | None = None,
+                 provider: str = "gemini", language: str = "en") -> dict:
+    """Thin wrapper over rag.ask so plain, provider & language flags thread through.
 
     Offline default: use_llm=False (retrieval excerpts + citation tags, no
-    Gemini call). plain=True appends the Phase 02 plain suffix to the prompt
+    API call). plain=True appends the Phase 02 plain suffix to the prompt
     and is recorded in result['route']['plain'] / ['prompt'].
 
     `history` and `retrieval_query` (Phase 10 C) pass STRAIGHT THROUGH to
@@ -410,7 +483,8 @@ def answer_legal(question: str, retriever=None, plain: bool = False,
     """
     from rag import ask
     return ask(question, retriever=retriever, plain=plain, use_llm=use_llm,
-               history=history, retrieval_query=retrieval_query)
+               history=history, retrieval_query=retrieval_query,
+               provider=provider, language=language)
 
 
 def offline_legal_hits(question: str, retriever, k: int = 4,
@@ -1001,12 +1075,22 @@ def _run_ai_turn(payload, turn_index: int, plain: bool) -> bool:
     for an answer the model declined to give.
     """
     st = _st()
+    provider = str(st.session_state.get("ai_provider") or available_ai_providers()[0])
+    lang = current_lang()
+    if provider == "deepseek" and deepseek_daily_remaining() <= 0:
+        st.warning(
+            "⚠️ Today's shared DeepSeek daily cap (%d calls) has been reached. "
+            "Offline excerpts remain fully usable, or you can switch to Gemini "
+            "or support the project via Flutterwave." % DEEPSEEK_DAILY_CAP
+        )
+        return False
     prior = list((st.session_state.get("turns") or [])[:turn_index])
     try:
         res = answer_legal(payload.question, retriever=load_retriever(),
                            plain=plain, use_llm=True,
                            history=chat.history_for_prompt(prior),
-                           retrieval_query=payload.retrieval_query or None)
+                           retrieval_query=payload.retrieval_query or None,
+                           provider=provider, language=lang)
     except Exception as exc:  # quota/network: explain, never a traceback
         st.warning("⚠️ AI answer unavailable (%s). Your quota may be "
                    "exhausted or the network unreachable. The offline "
@@ -1030,18 +1114,24 @@ def _run_ai_turn(payload, turn_index: int, plain: bool) -> bool:
 
 
 def render_ai_expander(payload, turn_index: int, plain: bool):
-    """The opt-in Gemini expander for ONE turn. Collapsed, and OFF by default.
+    """The opt-in AI expander for ONE turn. Collapsed, and OFF by default.
 
     Shared by render_turn and replay_turn so a live turn and a replayed turn
     are the same pixels. The button key carries the turn index because
     Streamlit keys are page-global and a conversation renders N of these.
     """
     st = _st()
+    provider = str(st.session_state.get("ai_provider") or available_ai_providers()[0])
+    prov_label = "DeepSeek (%s)" % DEEPSEEK_MODEL if provider == "deepseek" else "Gemini (free tier)"
     with st.expander("🤖 Answer with AI (needs internet + quota)", expanded=False):
         st.caption("Optional. Off by default -- the excerpts above are the "
-                   "complete offline answer. Generation uses your Gemini quota.")
+                   "complete offline answer. Active AI provider: **%s** "
+                   "(DeepSeek daily cap remaining: %d/%d)."
+                   % (prov_label, deepseek_daily_remaining(), DEEPSEEK_DAILY_CAP))
         st.caption(LEGAL_INFO_NOTICE)
         if payload.answer:
+            if current_lang() in UI_TRANSLATION_CAVEAT:
+                st.caption(UI_TRANSLATION_CAVEAT[current_lang()])
             st.markdown(payload.answer)
             if payload.cite_check:
                 st.caption("Citations: "
@@ -1289,11 +1379,152 @@ def _route_changed() -> None:
     st.session_state["explicit"] = _ROUTE_BY_LABEL.get(st.session_state.get(ROUTE_KEY), "auto")
 
 
+def _render_ngo_directory_tab(lang: str) -> None:
+    """Always-free searchable directory of all 21 Nigerian support organisations."""
+    st = _st()
+    from ngo import with_helplines
+    df = with_helplines(load_ngo_df())
+    all_rows = df.to_dict("records")
+    q = (st.text_input(
+        T("Search by city, state, or disability"),
+        key="dir-search",
+        placeholder=T("Search by city, state, or disability"),
+    ) or "").strip().lower()
+    if lang != "en":
+        st.caption(UI_TRANSLATION_CAVEAT.get(lang, ""))
+    helpline_rows = all_rows[:N_HELPLINES]
+    rest = []
+    for r in all_rows[N_HELPLINES:]:
+        disp = translate_ngo_row(r, lang)
+        hay = " ".join([
+            str(r.get("name") or ""),
+            str(r.get("location") or ""),
+            str(r.get("disability_focus") or ""),
+            str(r.get("description") or ""),
+            str(disp.get("location") or ""),
+            str(disp.get("disability_focus") or ""),
+            str(disp.get("description") or ""),
+        ]).lower()
+        if not q or q in hay:
+            rest.append((r, disp))
+    st.caption("%d organisation(s) — DRAC Toll-Free `%s` pinned first"
+               % (len(helpline_rows) + len(rest), DRAC_TOLLFREE))
+    for r in helpline_rows:
+        disp = translate_ngo_row(r, lang)
+        st.success("**%s** — 📞 `%s`\n\n%s"
+                   % (r.get("name", ""), r.get("phone", ""),
+                      disp.get("description", "")))
+    if not rest and q:
+        st.info("No matching organisations found. Call DRAC Toll-Free %s." % DRAC_TOLLFREE)
+    for r, disp in rest:
+        with st.container(border=True):
+            st.markdown("**%s**" % r.get("name", "?"))
+            st.caption("%s · %s" % (disp.get("location", ""), disp.get("disability_focus", "")))
+            if disp.get("description"):
+                st.markdown(disp["description"])
+            parts = []
+            tel = _first_tel_href(r.get("phone", ""))
+            if r.get("phone"):
+                parts.append("📞 [%s](%s)" % (r["phone"], tel) if tel else "📞 %s" % r["phone"])
+            if r.get("email"):
+                parts.append("✉️ [%s](mailto:%s)" % (r["email"], r["email"]))
+            if r.get("website"):
+                parts.append("🌐 [%s](%s)" % (r["website"], r["website"]))
+            if parts:
+                st.markdown(" · ".join(parts))
+
+
+def _render_about_tab() -> None:
+    """Branding (JJMB above Impact Mosaic), creator bio, links & privacy note."""
+    st = _st()
+    with st.container(border=True):
+        st.subheader(T("Designed & Built in Collaboration"))
+        jjmb = STATIC_DIR / "jjmb_logo.png"
+        mosaic = STATIC_DIR / "impact_mosaic_logo.png"
+        if jjmb.is_file():
+            st.image(str(jjmb), width=180)
+        st.markdown("**JJMB Data Science Hub**")
+        st.markdown("×")
+        if mosaic.is_file():
+            st.image(str(mosaic), width=180)
+        st.markdown("**Impact Mosaic**")
+
+    with st.container(border=True):
+        st.subheader(T("About the Creator"))
+        jerry = STATIC_DIR / "jerry_avatar.png"
+        if jerry.is_file():
+            st.image(str(jerry), width=110)
+        st.markdown("**Jerry Zachary Bannister**")
+        st.caption("Wheelchair user · Statistician, Data Scientist & ML Builder")
+        st.markdown(
+            "Built to assist disabled Nigerians — making Nigerian "
+            "disability-rights law and verified support organisations free, "
+            "accessible, and usable even without internet."
+        )
+        st.link_button("GitHub — @batestguy", GITHUB_URL, use_container_width=True)
+        st.link_button(T("💛 Support via Flutterwave"), FLUTTERWAVE_DONATE_URL,
+                       type="primary", use_container_width=True)
+        st.link_button("Email — %s" % CREATOR_EMAIL, "mailto:%s" % CREATOR_EMAIL,
+                       use_container_width=True)
+
+    with st.container(border=True):
+        st.subheader(T("About DRLCA & Robolexi"))
+        st.markdown(
+            "Checks Nigerian disability-rights law (Disability Act 2018, "
+            "1999 Constitution, and the official Disability Act Factsheet) "
+            "and connects you with 20 verified Nigerian support organisations. "
+            "Robolexi is the phone-ready version of this assistant."
+        )
+        st.markdown(
+            "**%s:** Conversations stay temporary in browser session memory "
+            "only and are never written to disk. Optional names are cleared "
+            "whenever you refresh or close the tab." % T("Privacy")
+        )
+        st.caption("National helpline: DRAC Toll-Free `%s`" % DRAC_TOLLFREE)
+        st.caption(WATERMARK_ATTRIBUTION)
+
+
+def _render_donation_limit_card() -> None:
+    """10-chat limit notice with Flutterwave donation link + optional passcode."""
+    st = _st()
+    st.warning(
+        "**%s** (%d / %d)\n\n"
+        "You have used your %d free chats in this session. Running live AI "
+        "answers (DeepSeek) costs money, so please support the project on "
+        "Flutterwave to keep it running for everyone — or call the free "
+        "national helpline DRAC Toll-Free `%s` or use the Help & NGOs tab "
+        "anytime (always free)."
+        % (T("Free chat limit reached"),
+           int(st.session_state.get("chat_count", 0)), FREE_CHAT_LIMIT,
+           FREE_CHAT_LIMIT, DRAC_TOLLFREE)
+    )
+    st.link_button(
+        T("💛 Support via Flutterwave"),
+        FLUTTERWAVE_DONATE_URL,
+        type="primary",
+        use_container_width=True,
+    )
+    st.caption("Flutterwave: %s · Contact: %s" % (FLUTTERWAVE_DONATE_URL, CREATOR_EMAIL))
+    if os.environ.get("DRLCA_SUPPORTER_CODE", "").strip():
+        code = st.text_input(
+            "Supporter code (unlocks extra chats in this session)",
+            type="password",
+            key="supporter-code",
+        )
+        if code and st.button("Unlock chats", key="supporter-unlock-btn"):
+            if check_supporter_code(code):
+                st.session_state["supporter_unlocked"] = True
+                st.success("Thank you for supporting! Extra chats unlocked for this session.")
+                st.rerun()
+            else:
+                st.error("Code not recognised. Please check and try again.")
+
+
 def run():
     import streamlit as st
     import streamlit.components.v1 as components
 
-    st.set_page_config(page_title="DRLCA — Disability Rights Assistant",
+    st.set_page_config(page_title="DRLCA / Robolexi — Disability Rights Assistant",
                        layout="centered")
 
     # Theme watch on EVERY run (including the initial screen, which has no
@@ -1307,7 +1538,10 @@ def run():
     # discloses abuse and coercion, and a file that holds none of it cannot
     # leak any of it.
     for k, v in {"explicit": "auto", "submitted": False, "last_q": "",
-                 "turns": [], "pending": "", "ai_every_turn": False}.items():
+                 "turns": [], "pending": "", "ai_every_turn": False,
+                 "chat_count": 0, "supporter_unlocked": False,
+                 "user_name": "",
+                 "ai_provider": available_ai_providers()[0]}.items():
         st.session_state.setdefault(k, v)
     # An override is per-turn. Take this turn's route and reset the NEXT
     # question's to auto BEFORE the sidebar draws, so the route buttons and
@@ -1371,6 +1605,21 @@ def run():
 
     # --- Sidebar: AI + quota readout ---------------------------------------
     st.sidebar.header(T("🤖 AI answers"))
+    _prov_options = ["deepseek", "gemini"]
+    if st.session_state.get("ai_provider") not in _prov_options:
+        st.session_state["ai_provider"] = available_ai_providers()[0]
+    st.sidebar.radio(
+        T("AI provider"),
+        _prov_options,
+        key="ai_provider",
+        format_func=lambda p: (
+            "DeepSeek (%s) — %s"
+            % (DEEPSEEK_MODEL, "ready" if is_deepseek_configured() else "key not set")
+            if p == "deepseek"
+            else "Gemini (free tier) — %s"
+            % ("ready" if is_gemini_configured() else "key not set")
+        ),
+    )
     st.sidebar.checkbox(T("AI-answer every new turn"), value=False,
                         key="ai_every_turn",
                         help="OFF by default. When off, every turn is answered "
@@ -1378,11 +1627,18 @@ def run():
                              "expander stays a per-turn opt-in.")
     counts = quota_log_counts()
     st.sidebar.caption(
-        "Gemini calls recorded by THIS INSTANCE SINCE RESTART: %s. Free tier "
+        "DeepSeek daily cap remaining: **%d / %d**. "
+        "Calls recorded by THIS INSTANCE SINCE RESTART: %s. Free Gemini tier "
         "is 20/day/model. On the free host the filesystem is wiped on restart, "
         "so this is a floor, never a day's total."
-        % (", ".join("`%s` %d" % (m, n) for m, n in sorted(counts.items()))
+        % (deepseek_daily_remaining(), DEEPSEEK_DAILY_CAP,
+           ", ".join("`%s` %d" % (m, n) for m, n in sorted(counts.items()))
            or "none"))
+
+    # --- Sidebar: Support / Flutterwave ------------------------------------
+    st.sidebar.header(T("Support this free project"))
+    st.sidebar.link_button(T("💛 Support via Flutterwave"),
+                           FLUTTERWAVE_DONATE_URL, use_container_width=True)
 
     # --- Sidebar: H7 improvement signal (text sharing is a separate opt-in) --
     st.sidebar.header(T("📊 Help improve this service"))
@@ -1397,10 +1653,15 @@ def run():
                 unsafe_allow_html=True)
 
     # --- Helplines pinned at the very top (never below the fold) -----------
-    st.title("DRLCA — Disability Rights & Help Finder")
+    st.title("DRLCA / Robolexi — Disability Rights & Help Finder")
     render_helpline_banner()  # compact single-column banner, no wide columns
     st.caption("ℹ️ " + LEGAL_INFO_NOTICE)  # H6-S.1: after the banner, never before
-    if lang != "en":
+    if lang == "pcm":
+        st.markdown('<p lang="pcm">ℹ️ %s</p><p lang="pcm"><em>%s</em></p>'
+                    % (html.escape(LEGAL_INFO_NOTICE_PCM),
+                       html.escape(UI_TRANSLATION_CAVEAT["pcm"])),
+                    unsafe_allow_html=True)
+    elif lang != "en":
         _name, _text = {c: (n, t) for c, n, t in LEGAL_INFO_NOTICE_TRANSLATIONS}[lang]
         st.markdown('<p lang="%s">ℹ️ %s</p><p lang="%s"><em>%s</em></p>'
                     % (lang, html.escape(_text), lang,
@@ -1412,27 +1673,91 @@ def run():
         st.caption(TRANSLATION_CAVEAT)
         st.markdown(legal_info_translations_html(), unsafe_allow_html=True)
 
-    # --- The conversation ---------------------------------------------------
-    pending = (st.session_state.pop("pending", "") or "").strip()
-    render_history(live_last=not pending)
-    if pending:
-        history = list(st.session_state["turns"])
-        with st.chat_message("user"):
-            st.markdown(pending)
-        with st.chat_message("assistant"):
-            turn = render_turn(pending, turn_route, plain, history, len(history))
-            emit_turn_signal(turn, bool(st.session_state.get("share_text")))
-            render_helpful(turn, len(history))
-        st.session_state["turns"].append(turn)
-        st.session_state["submitted"] = True
-    elif not st.session_state["turns"]:
-        st.caption(T("Ask your question in the box at the bottom of the page "
-                     "(keyboard: Tab to it, Enter to send). No answer yet."))
+    # --- Main tabs: Chat | Help & NGOs | About & Support -------------------
+    chat_used = int(st.session_state.get("chat_count", 0))
+    unlocked = bool(st.session_state.get("supporter_unlocked"))
+    limit_hit = chat_limit_reached(chat_used, unlocked)
+
+    tab_chat, tab_ngos, tab_about = st.tabs([
+        T("💬 Chat"), T("🤝 Help & NGOs"), T("ℹ️ About & Support")
+    ])
+
+    with tab_chat:
+        c_status, c_new = st.columns([2, 1])
+        with c_status:
+            used_label = (
+                "%d (unlocked)" % chat_used if unlocked
+                else "%d / %d" % (chat_used, FREE_CHAT_LIMIT)
+            )
+            st.caption(
+                "**%s:** %s · **%s:** %s"
+                % (T("Active language"), LANG_NAMES.get(lang, lang),
+                   T("Chats used in this session"), used_label)
+            )
+        with c_new:
+            if st.button("✚ " + T("New chat"), key="chat-new-btn",
+                         use_container_width=True):
+                _reset_chat_session()
+                st.rerun()
+
+        if not st.session_state["turns"] and not (st.session_state.get("pending") or "").strip():
+            with st.container(border=True):
+                w1, w2 = st.columns([1, 3])
+                with w1:
+                    robo_img = STATIC_DIR / "robolexi_avatar.png"
+                    if robo_img.is_file():
+                        st.image(str(robo_img), width=92)
+                with w2:
+                    uname = _clean_user_name(st.session_state.get("user_name", ""))
+                    if uname:
+                        st.markdown("### Hello, %s! I'm Robolexi." % uname)
+                    else:
+                        st.markdown("### Hello! I'm Robolexi.")
+                    st.caption(
+                        "Nigerian disability-rights law guide · Built in "
+                        "collaboration by **JJMB Data Science Hub** × **Impact Mosaic**."
+                    )
+                    raw_name = st.text_input(
+                        "Optional first name (session only, never saved)",
+                        value=st.session_state.get("user_name", ""),
+                        key="welcome-name-input",
+                        max_chars=32,
+                    )
+                    if raw_name != st.session_state.get("user_name", ""):
+                        st.session_state["user_name"] = _clean_user_name(raw_name)
+
+        pending = (st.session_state.pop("pending", "") or "").strip()
+        render_history(live_last=not pending)
+        if pending and not limit_hit:
+            history = list(st.session_state["turns"])
+            with st.chat_message("user"):
+                st.markdown(pending)
+            with st.chat_message("assistant"):
+                turn = render_turn(pending, turn_route, plain, history, len(history))
+                emit_turn_signal(turn, bool(st.session_state.get("share_text")))
+                render_helpful(turn, len(history))
+            st.session_state["turns"].append(turn)
+            st.session_state["chat_count"] = chat_used + 1
+            st.session_state["submitted"] = True
+            chat_used = st.session_state["chat_count"]
+            limit_hit = chat_limit_reached(chat_used, unlocked)
+        elif not st.session_state["turns"]:
+            st.caption(T("Ask your question in the box at the bottom of the page "
+                         "(keyboard: Tab to it, Enter to send). No answer yet."))
+
+        if limit_hit:
+            _render_donation_limit_card()
+
+    with tab_ngos:
+        _render_ngo_directory_tab(lang)
+
+    with tab_about:
+        _render_about_tab()
 
     # --- Input: optional voice draft, then the chat box ---------------------
     render_voice_draft()
-    typed = st.chat_input(T("Type your question here"), key="chat-in")
-    if typed and typed.strip():
+    typed = st.chat_input(T("Type your question here"), key="chat-in", disabled=limit_hit)
+    if typed and typed.strip() and not limit_hit:
         # Queue and rerun so the new turn paints in position at the end of the
         # thread rather than below the input Streamlit pins to the viewport.
         st.session_state["pending"] = typed.strip()

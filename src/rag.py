@@ -28,6 +28,28 @@ from retrieve import (MIN_SCORE, Chunk, PerDocRetriever, check_oov_bridge, cite_
 # exists ("Gemini 2.5 Flash"); `gemini-2.0-flash` is gone (retired).
 # Short id "gemini-2.5-flash" is the API-usable form of the same model.
 MODEL_NAME = "gemini-2.5-flash"
+DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-flash")
+DEEPSEEK_BASE_URL = os.environ.get(
+    "DEEPSEEK_BASE_URL", "https://api.deepseek.com").rstrip("/")
+DEEPSEEK_LANG_NAMES = {
+    "en": "English",
+    "pcm": "Nigerian Pidgin",
+    "ha": "Hausa",
+    "ig": "Igbo",
+    "yo": "Yorùbá",
+}
+
+
+def is_deepseek_configured() -> bool:
+    """True when DEEPSEEK_API_KEY is present in the environment."""
+    return bool(os.environ.get("DEEPSEEK_API_KEY", "").strip())
+
+
+def is_gemini_configured() -> bool:
+    """True when GOOGLE_API_KEY or GEMINI_API_KEY is present."""
+    return bool(
+        (os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY") or "").strip()
+    )
 # Failover target. The 2026-09-11 judge run is the evidence: it spent 30
 # attempts on `gemini-2.5-flash-lite` (21 verdicts, 9 lost to a misread 429)
 # on a day when `gemini-2.5-flash` was ALSO available -- the generator model
@@ -1036,6 +1058,61 @@ def generate_with_meta(
     return answer, False, model
 
 
+def generate_deepseek_with_meta(
+    prompt: str, model: str = DEEPSEEK_MODEL, use_cache: bool = True,
+    language: str = "en",
+) -> tuple[str, bool, str]:
+    """Single DeepSeek Chat Completions call using Python stdlib only.
+
+    Returns (answer, cached, model_used). Zero extra pip dependencies, so
+    requirements.txt and C:\\conda-envs\\drlca-rag stay lean and untouched.
+    """
+    lang_code = (language or "en").lower().strip()
+    full_prompt = prompt
+    if lang_code in DEEPSEEK_LANG_NAMES and lang_code != "en":
+        full_prompt = (
+            prompt
+            + "\n\nRespond clearly in "
+            + DEEPSEEK_LANG_NAMES[lang_code]
+            + ". Keep EVERY citation tag verbatim in English "
+            "(for example [Act cl. 29], [Constitution s. 17], [Factsheet Section 9]). "
+            "If the excerpts do not support an answer, reply with EXACTLY: "
+            + NO_ANSWER_SENTENCE
+        )
+    if use_cache:
+        hit = _cache_read(_cache_key(full_prompt, model))
+        if hit is not None:
+            return hit, True, model
+    key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("DEEPSEEK_API_KEY not set")
+    import urllib.request
+
+    url = DEEPSEEK_BASE_URL + "/chat/completions"
+    body = json.dumps({
+        "model": model,
+        "messages": [{"role": "user", "content": full_prompt}],
+        "temperature": 0.0,
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={
+            "Authorization": "Bearer " + key,
+            "Content-Type": "application/json",
+            "User-Agent": "DRLCA-Streamlit/1.0",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=45) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    choices = data.get("choices") or []
+    answer = ((choices[0].get("message") or {}).get("content") or "").strip() if choices else ""
+    if use_cache and answer:
+        _cache_write(_cache_key(full_prompt, model), full_prompt, model, answer)
+    return answer, False, model
+
+
 def generate(prompt: str, model: str = MODEL_NAME, use_cache: bool = True,
              failover: bool = False) -> str:
     """Single Gemini generation via the new `google.genai` SDK (not the
@@ -1061,6 +1138,8 @@ def ask(
     failover: bool = False,
     history=None,
     retrieval_query: str | None = None,
+    provider: str = "gemini",
+    language: str = "en",
 ) -> dict:
     """Ask one question. Returns {answer, citations, refused, scores, route}.
 
@@ -1172,9 +1251,15 @@ def ask(
             "llm_used": False,
         }
     try:
-        answer, cached, model_used = generate_with_meta(
-            build_prompt(question, hits, plain=plain, history=history),
-            model=model, use_cache=use_cache, failover=failover)
+        built_prompt = build_prompt(question, hits, plain=plain, history=history)
+        if (provider or "gemini").lower().strip() == "deepseek":
+            ds_model = DEEPSEEK_MODEL if model == MODEL_NAME else model
+            route["model"] = ds_model
+            answer, cached, model_used = generate_deepseek_with_meta(
+                built_prompt, model=ds_model, use_cache=use_cache, language=language)
+        else:
+            answer, cached, model_used = generate_with_meta(
+                built_prompt, model=model, use_cache=use_cache, failover=failover)
     except Exception as e:  # quota/network: report pending, never fake
         return {
             "question": question,
