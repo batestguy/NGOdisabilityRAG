@@ -1,4 +1,37 @@
-# HANDOFF — start here (60 seconds, updated 2026-10-22)
+# HANDOFF — start here (60 seconds, updated 2026-12-22)
+
+> **■■ 2026-12-22 LATEST — NEXT SESSION: RECORD 2 DEMO VIDEOS (AWAITING SONG & STYLE) ■■**
+>
+> **Full plan & storyboards:** **`docs/demo_videos_plan.md`**.
+>
+> * **Where everything lives right now:**
+>   * **Live Streamlit web app:** `main` = `c146732` (pushed to GitHub, Render health `HTTP 200 ok` at
+>     `https://ngodisabilityrag.onrender.com`). Includes 3 tabs (`Chat | Help & NGOs | About & Support`), 5 languages
+>     (`en/pcm/ha/ig/yo`) + all 21 NGO descriptions translated (`static/i18n.json`), Robolexi + **JJMB** above
+>     **Impact Mosaic**, Jerry Zachary Bannister bio/photo/links, stdlib DeepSeek (`deepseek-flash`) alongside Gemini
+>     free tier (`DRLCA_DEEPSEEK_DAILY_CAP=100`), and 10-chat Flutterwave gate (`DRLCA_FREE_CHAT_LIMIT=10`, optional
+>     `DRLCA_SUPPORTER_CODE`). Corpus stays **v2** (Disability Act 2018, 1999 Constitution, Factsheet).
+>   * **Phone app & 6-agent backend:** `origin/proto/langgraph-mobile` = `0fff075` (corpus **v3** incl.
+>     Accessibility Regulations 2023). Saved phone-only install file (gitignored):
+>     **`D:\NGORAG\releases\Robolexi-phone-arm64.apk`** (**`121.54 MB`**, `arm64-v8a` only).
+>   * **Disk cleanup done (2026-12-22):** reclaimed `+4.90 GB` more (`C: 69.43 GB`, `D: 19.47 GB` free). Local
+>     `.venv-proto`, `.cache`, `runs`, `mobile`, `proto_agents` leftovers, and `.gradle` caches were deleted;
+>     `C:\conda-envs\drlca-rag`, `D:\Android\Sdk`, `data/`, `static/`, and `D:\NGORAG\releases\Robolexi-phone-arm64.apk`
+>     are intact.
+>
+> * **Next session (two demo videos — waiting on owner's song & style):**
+>   1. Owner provides **song/audio track**, **visual style** (aspect ratio, voiceover vs music + captions), and
+>      **phone capture choice** (real Android phone running `Robolexi-phone-arm64.apk` preferred).
+>   2. Record **Video 1 (Robolexi Phone App)** — splash, 5-lang onboarding, returning prompt, Airplane Mode offline
+>      hybrid search, online 6-agent multimodal + news separation, NGOs, accessibility, About.
+>   3. Record **Video 2 (Streamlit Web App)** — live URL, DRAC banner, offline-by-default citations, opt-in AI +
+>      honest refusal, 5-lang live switch, WCAG 2.2 AA accessibility, About & 10-chat Flutterwave gate.
+>   4. Highlight **why specialized RAG beats a general foundational LLM** (all 6 points scripted in
+>      `docs/demo_videos_plan.md`).
+>   5. *Reminder:* visually confirm Render finished rolling out `c146732` (and add `DEEPSEEK_API_KEY` on Render if
+>      demonstrating live DeepSeek replies). Do **not** push `main` for docs-only updates (pushing redeploys Render).
+>
+> ---
 
 > **■ 2026-10-22 (latest): H8b DONE → `ef9ae90` + `3b02875` on `phase11/h8b-split`** (stacked on `phase11/h8c-docs`;
 > not pushed, not merged). 11 render helpers moved verbatim to `src/ui_render.py` (`app.py` 1,748 → 1,352). The other 3

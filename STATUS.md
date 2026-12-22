@@ -36,6 +36,8 @@ Current state only. Replace lines; do not append history. Dated history to 2026-
 
 ## Open
 
+- **Queued: two demo videos (`docs/demo_videos_plan.md`, 2026-12-22)** — Phone App demo + Streamlit Web App demo
+  highlighting why specialized RAG beats a general foundational LLM; awaiting owner's song track and editing style.
 - **Active: H8 — `docs/phases/17_h8_corpus_expansion.md`.** H8c (doc slimming) DONE on
   `phase11/h8c-docs`; H8b (render helpers → `src/ui_render.py`) DONE on `phase11/h8b-split`, not
   merged, reviewer pending; next H8a (new legal source; H8a.0 dossier first).
