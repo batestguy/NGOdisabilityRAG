@@ -886,11 +886,11 @@ check("h6s-translations-after-notice",
       run_body.find("LEGAL_INFO_NOTICE)") < run_body.find("legal_info_translations_html()")
       < run_body.index("st.chat_input("))
 
-# Interface-language switcher (owner 2026-10-25; src/ui_i18n.py). Chrome only:
-# the law, citation tags and helpline numbers are never translated.
+# Interface-language switcher (owner 2026-10-25, extended to 5 langs 2026-12-22).
+# Chrome + NGO descriptions only: the law, org names, phones and tags are never translated.
 import ui_i18n as _i18n  # noqa: E402
 check("i18n-every-key-has-ha-ig-yo",
-      all(set(v) == {"ha", "ig", "yo"} and all(v.values())
+      all(set(v) == {"pcm", "ha", "ig", "yo"} and all(v.values())
           for v in _i18n.STRINGS.values()))
 _joined = re.sub(r'"\s*\n\s*"', "", src + ui_src)  # implicit string concatenation
 check("i18n-every-key-used", all(k in _joined for k in _i18n.STRINGS),
@@ -904,7 +904,7 @@ check("i18n-no-number-or-tag-in-translations",
       not any(re.search(r"\d|DRAC|\[(Act|Constitution|Factsheet|Regs)", v2) for v2 in _all_tr))
 check("i18n-law-never-translated",
       "T(e[" not in ui_src and "lang='en'>%s" in ui_src
-      and all(c in _i18n.LAW_IN_ENGLISH for c in ("ha", "ig", "yo")))
+      and all(c in _i18n.LAW_IN_ENGLISH for c in ("pcm", "ha", "ig", "yo")))
 check("i18n-selector-first-stable-label",
       run_body.index("st.sidebar.radio(LANG_LABEL") < run_body.index('T("♿ Accessibility")')
       and "key=LANG_KEY" in run_body and "format_func=LANG_NAMES.get" in run_body)
@@ -916,7 +916,98 @@ check("i18n-banner-numbers-untouched",
       and "WhatsApp" not in app.helpline_banner_markdown())
 check("i18n-caveat-when-not-english",
       "UI_TRANSLATION_CAVEAT[lang]" in run_body
-      and all(c in _i18n.UI_TRANSLATION_CAVEAT for c in ("ha", "ig", "yo")))
+      and all(c in _i18n.UI_TRANSLATION_CAVEAT for c in ("pcm", "ha", "ig", "yo")))
+
+# 2026-12-22: DeepSeek stdlib provider (mocked, zero API calls) + 10-chat cap +
+# Flutterwave donation link + NGO description translation invariant.
+import urllib.request as _ureq  # noqa: E402
+import os as _os  # noqa: E402
+
+
+class _FakeHttpResp:
+    def __init__(self, payload: bytes):
+        self._payload = payload
+
+    def read(self):
+        return self._payload
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+_ds_sample = app.offline_legal_hits("What are my education rights under the Act?", retr)
+_ds_tag = next(e["tag"] for e in _ds_sample["excerpts"] if e["doc_id"] != "accessregs2023")
+_orig_urlopen = _ureq.urlopen
+_orig_ds_key = _os.environ.get("DEEPSEEK_API_KEY")
+_os.environ["DEEPSEEK_API_KEY"] = "test-mock-key"
+_ureq.urlopen = lambda req, timeout=45: _FakeHttpResp(
+    _json.dumps({"choices": [{"message": {
+        "content": "Dokar Najeriya ta kare haƙƙin ilimi " + _ds_tag + "."}}]}).encode("utf-8")
+)
+try:
+    _ds_res = _rag.ask(
+        "What are my education rights under the Act?",
+        retriever=retr, use_llm=True, use_cache=False,
+        provider="deepseek", language="ha",
+    )
+finally:
+    _ureq.urlopen = _orig_urlopen
+    if _orig_ds_key is None:
+        _os.environ.pop("DEEPSEEK_API_KEY", None)
+    else:
+        _os.environ["DEEPSEEK_API_KEY"] = _orig_ds_key
+check(
+    "deepseek-ask-mocked",
+    _ds_res["llm_used"] is True
+    and _ds_res["model_used"] == _rag.DEEPSEEK_MODEL
+    and _ds_tag in (_ds_res["answer"] or "")
+    and all(c["number_ok"] for c in _ds_res["cite_check"]),
+    str(_ds_res.get("model_used")),
+)
+
+check(
+    "chat-limit-10-and-flutterwave",
+    app.FREE_CHAT_LIMIT == 10
+    and app.chat_limit_reached(9, False) is False
+    and app.chat_limit_reached(10, False) is True
+    and app.chat_limit_reached(10, True) is False
+    and app.FLUTTERWAVE_DONATE_URL == "https://flutterwave.com/donate/gmyzcbwwzafs",
+)
+
+_cap_log = Path(_tf.mkdtemp()) / ".ds_cap.json"
+_orig_cap = app.DEEPSEEK_DAILY_CAP
+try:
+    app.DEEPSEEK_DAILY_CAP = 2
+    _rem0 = app.deepseek_daily_remaining(path=_cap_log)
+    app.quota_log_record(_rag.DEEPSEEK_MODEL, path=_cap_log)
+    _rem1 = app.deepseek_daily_remaining(path=_cap_log)
+    app.quota_log_record(_rag.DEEPSEEK_MODEL, path=_cap_log)
+    app.quota_log_record(_rag.DEEPSEEK_MODEL, path=_cap_log)
+    _rem3 = app.deepseek_daily_remaining(path=_cap_log)
+finally:
+    app.DEEPSEEK_DAILY_CAP = _orig_cap
+check("deepseek-daily-cap", (_rem0, _rem1, _rem3) == (2, 1, 0), str((_rem0, _rem1, _rem3)))
+
+_drac_row = next(r for r in _dir if "Disability Rights Advocacy Center" in r["name"])
+_drac_ha = _i18n.translate_ngo_row(_drac_row, "ha")
+_drac_ig = _i18n.translate_ngo_row(_drac_row, "ig")
+check(
+    "ngo-translation-preserves-name-and-phone",
+    _drac_ha["name"] == _drac_row["name"]
+    and _drac_ha["phone"] == _drac_row["phone"]
+    and _drac_ha["description"] != _drac_row["description"]
+    and _drac_ig["name"] == _drac_row["name"]
+    and _drac_ig["phone"] == _drac_row["phone"]
+    and _drac_ig["description"] != _drac_row["description"],
+)
+check(
+    "first-tel-href-multi-number",
+    app._first_tel_href("+234-(0)9063322622; 09115970958") == "tel:+2349063322622"
+    and app._first_tel_href("+234 (0) 815 720 5555; toll-free 0800 2236 443") == "tel:+2348157205555",
+)
 
 # BEHAVIOURAL: emit_turn_signal runs on every NEW turn, after the answer and
 # BEFORE st.chat_input. A NameError there (2026-10-25, a dropped N_HELPLINES

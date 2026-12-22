@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0E6E47">
-  <title>Robolexi — Nigerian Disability Rights (HTML Phone Mode)</title>
+  <title>Robolexi — Nigerian Disability Rights</title>
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/img/robolexi_avatar.png">
   <style>
@@ -141,7 +141,6 @@
       box-shadow: none;
     }
 
-    /* Real mobile screens fill naturally without a bezel */
     @media (max-width: 520px) {
       .stage { padding: 0; }
       .desktop-toolbar { display: none; }
@@ -152,6 +151,152 @@
         border: none;
         box-shadow: none;
       }
+    }
+
+    /* KONAMI-style white studio splash screen */
+    @keyframes studioFade {
+      0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes progressSweep {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+    .splash-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: #ffffff;
+      color: #111815;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 20px 18px;
+      overflow-y: auto;
+      text-align: center;
+      cursor: pointer;
+    }
+    body.hc .splash-screen {
+      background: #000000;
+      color: #ffffff;
+    }
+    .splash-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      animation: studioFade 0.8s ease-out both;
+    }
+    .splash-avatar {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #0e6e47;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(14, 110, 71, 0.16);
+    }
+    body.hc .splash-avatar { border-color: #ffff00; }
+    .splash-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin: 2px 0 0;
+      color: #0e6e47;
+    }
+    body.hc .splash-title { color: #ffff00; }
+    .splash-subtitle {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #394840;
+      margin: 0;
+    }
+    body.hc .splash-subtitle { color: #ffffff; }
+    .splash-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 210px;
+      margin: 10px 0 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #55665d;
+    }
+    body.hc .splash-divider { color: #f0f0f0; }
+    .splash-divider::before,
+    .splash-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #c5d6cc;
+    }
+    .splash-partner-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .splash-logo-wrap {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 4px 8px;
+    }
+    .splash-partner-stack img {
+      width: 104px;
+      height: 68px;
+      object-fit: contain;
+      display: block;
+    }
+    .splash-partner-name {
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .splash-x {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #0e6e47;
+      line-height: 1;
+    }
+    body.hc .splash-x { color: #ffff00; }
+    .splash-footer {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .splash-progress {
+      width: 160px;
+      height: 4px;
+      border-radius: 999px;
+      background: #e2ebe5;
+      overflow: hidden;
+    }
+    .splash-progress-bar {
+      height: 100%;
+      background: #0e6e47;
+      animation: progressSweep 7s linear forwards;
+    }
+    body.hc .splash-progress { background: #333333; }
+    body.hc .splash-progress-bar { background: #ffff00; }
+    .splash-helpline {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #394840;
+    }
+    body.hc .splash-helpline { color: #ffffff; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .splash-content, .splash-progress-bar {
+        animation: none !important;
+      }
+      .splash-progress-bar { width: 100%; }
     }
 
     /* Top helpline header */
@@ -172,7 +317,7 @@
     }
     .helpline-title {
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       line-height: 1.25;
       margin: 0;
     }
@@ -184,7 +329,7 @@
       color: var(--primary);
       text-decoration: none;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       padding: 8px 14px;
       min-height: 44px;
       border-radius: 999px;
@@ -205,7 +350,7 @@
       align-items: center;
       gap: 8px;
       padding: 6px 12px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
       line-height: 1.3;
       border-bottom: 1px solid var(--border);
@@ -225,9 +370,118 @@
       cursor: pointer;
       font-weight: 700;
       font-size: 0.72rem;
+      flex-shrink: 0;
     }
 
-    /* Main scrollable area with optional watermark */
+    /* Full-screen intro / returning screens (no bottom nav, no composer) */
+    .startup-screen {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 12px 14px;
+      position: relative;
+      background: var(--bg);
+    }
+    .startup-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 380px;
+      margin: auto 0;
+      background: rgba(255,255,255,0.96);
+      border: 1.5px solid var(--primary);
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    body.hc .startup-card {
+      background: #0c0c0c;
+      border-color: #ffff00;
+    }
+    .startup-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid var(--primary);
+      background: #fff;
+    }
+    .lang-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .lang-choice-btn {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 14px;
+      border: 1.5px solid var(--primary);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.96rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .lang-choice-btn:hover,
+    .lang-choice-btn:focus-visible {
+      background: var(--primary-soft);
+      color: var(--primary-soft-ink);
+    }
+    .lang-choice-btn .lang-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-soft-ink);
+      border: 1px solid var(--primary);
+    }
+    .summary-chip-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .summary-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .summary-box small {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+    .summary-box strong {
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    /* Main app shell */
+    .main-shell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
     .main-wrap {
       flex: 1;
       position: relative;
@@ -256,54 +510,49 @@
     }
     .tab-panel.active { display: flex; }
 
-    /* Top chip row inside chat */
+    /* Top row inside chat: active language pill (left) + New chat button (right) */
     .chat-top-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 8px;
       padding: 6px 10px;
-      background: rgba(255,255,255,0.75);
+      background: rgba(255,255,255,0.86);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
     }
-    body.hc .chat-top-row { background: #000; }
+    body.hc .chat-top-row { background: #000000; }
 
-    .lang-chips {
-      display: flex;
-      gap: 5px;
-      overflow-x: auto;
-      flex: 1;
-      padding-bottom: 2px;
-    }
-    .chip {
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      border-radius: 999px;
-      padding: 5px 11px;
-      min-height: 38px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .chip.selected {
+    .lang-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid var(--primary);
       background: var(--primary-soft);
       color: var(--primary-soft-ink);
-      border-color: var(--primary);
-    }
-    .clear-btn {
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
       border-radius: 999px;
       padding: 5px 12px;
       min-height: 38px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .new-chat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1.5px solid var(--primary);
+      background: var(--surface);
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 5px 13px;
+      min-height: 38px;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
     }
+    body.hc .new-chat-btn { color: var(--ink); border-color: #ffff00; }
 
     .scroll-area {
       flex: 1;
@@ -384,39 +633,15 @@
       word-wrap: break-word;
     }
 
-    .collab-badge {
-      background: #fff;
-      border: 1px solid #d2ddd7;
-      border-radius: 10px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      text-align: center;
-    }
-    .collab-badge img {
-      width: 78px;
-      height: 58px;
-      object-fit: contain;
-      background: #fff;
-      border-radius: 6px;
-    }
-    .collab-badge span {
-      font-size: 0.72rem;
-      color: #183024;
-      font-weight: 600;
-    }
-
     .step-label {
       color: var(--primary);
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       margin: 0;
     }
     .q-title {
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 1.02rem;
       line-height: 1.35;
       margin: 0;
       white-space: pre-line;
@@ -425,13 +650,30 @@
       color: var(--ink-muted);
       font-size: 0.8rem;
       margin: 0;
-      line-height: 1.35;
+      line-height: 1.38;
     }
 
     .btn-grid {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+    }
+    .chip {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 13px;
+      min-height: 40px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.selected {
+      background: var(--primary-soft);
+      color: var(--primary-soft-ink);
+      border-color: var(--primary);
     }
     .btn {
       display: inline-flex;
@@ -496,6 +738,7 @@
       background: var(--secondary-soft);
       color: var(--secondary-ink);
       border: 1px solid var(--border);
+      line-height: 1.38;
     }
     .warn-pill {
       font-size: 0.78rem;
@@ -551,7 +794,6 @@
       background: var(--surface);
     }
 
-    /* Soft / Hard limit banners */
     .limit-bar {
       margin: 6px 10px 0;
       padding: 9px 10px;
@@ -571,7 +813,6 @@
       border-color: currentColor;
     }
 
-    /* Composer */
     .composer-note {
       font-size: 0.7rem;
       color: var(--ink-muted);
@@ -620,19 +861,20 @@
     .icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .composer textarea {
       flex: 1;
-      min-height: 42px;
-      max-height: 92px;
+      min-height: 48px;
+      max-height: 96px;
       resize: none;
       border: 1.5px solid var(--border);
       border-radius: 14px;
-      padding: 9px 11px;
+      padding: 8px 11px;
       font-family: inherit;
       font-size: 0.9rem;
+      line-height: 1.28;
+      overflow-y: auto;
       background: var(--surface);
       color: var(--ink);
     }
 
-    /* Generic card (About / NGOs / Settings) */
     .card {
       background: rgba(255,255,255,0.95);
       border: 1.5px solid var(--border);
@@ -668,7 +910,6 @@
       background: #fff;
     }
 
-    /* Bottom nav */
     .bottom-nav {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -712,6 +953,7 @@
       height: 24px;
       accent-color: var(--primary);
       cursor: pointer;
+      flex-shrink: 0;
     }
     .sr-only {
       position: absolute;
@@ -725,344 +967,453 @@
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <a class="skip-link" id="skipLink" href="#main-content">Skip to main content</a>
 
   <div class="stage">
     <div class="desktop-toolbar">
-      <span>HTML Phone Mode — zero emulator required</span>
+      <span id="toolbarLabel">HTML Phone Mode — zero emulator required</span>
       <button type="button" id="toggleWideBtn">Switch to Wide View</button>
     </div>
 
-    <div class="phone-frame" role="application" aria-label="Robolexi Nigerian Disability Rights App">
-      <header class="helpline-bar">
+    <div class="phone-frame" id="phoneFrame" role="application" aria-label="Robolexi Nigerian Disability Rights App">
+
+      <!-- KONAMI-STYLE FULL-SCREEN WHITE STUDIO SPLASH -->
+      <section class="splash-screen" id="splashScreen" aria-label="Robolexi studio welcome">
+        <div class="splash-content">
+          <img class="splash-avatar" src="/static/img/robolexi_avatar.png" alt="Robolexi portrait">
+          <h1 class="splash-title">Robolexi</h1>
+          <p class="splash-subtitle" id="splashSubtitle">Nigerian Disability Rights Law App</p>
+
+          <div class="splash-divider" id="splashDevBy">Developed by</div>
+
+          <div class="splash-partner-stack">
+            <div class="splash-logo-wrap">
+              <img src="/static/img/jjmb_logo.png" alt="JJMB Data Science Hub logo">
+            </div>
+            <div class="splash-partner-name">JJMB Data Science Hub</div>
+            <div class="splash-x" aria-hidden="true">×</div>
+            <div class="splash-logo-wrap">
+              <img src="/static/img/impact_mosaic_logo.png" alt="Impact Mosaic Nigeria disability unity emblem">
+            </div>
+            <div class="splash-partner-name">Impact Mosaic</div>
+          </div>
+        </div>
+
+        <div class="splash-footer">
+          <div class="splash-progress" aria-hidden="true"><div class="splash-progress-bar"></div></div>
+          <button type="button" class="btn sm outline" id="splashContinueBtn">Tap to continue</button>
+          <span class="splash-helpline">DRAC Toll-Free 08000-3000-100</span>
+        </div>
+      </section>
+
+      <!-- PINNED HELPLINE & CONNECTION BANNER (visible after splash) -->
+      <header class="helpline-bar" id="helplineHeader" hidden>
         <div class="helpline-row">
           <h1 class="helpline-title" id="helplineTitle">National helpline: DRAC Toll-Free 08000-3000-100</h1>
-          <a class="call-btn" href="tel:080003000100" aria-label="Call DRAC Toll-Free 08000-3000-100">📞 Call</a>
+          <a class="call-btn" id="headerCallBtn" href="tel:080003000100" aria-label="Call DRAC Toll-Free 08000-3000-100">📞 <span id="headerCallLabel">Call</span></a>
         </div>
         <p class="notice-line" id="notLegalLine">General information from Nigerian law — not legal advice, not yet checked by a lawyer.</p>
       </header>
 
-      <div class="mode-banner online" id="modeBanner" role="status" aria-live="polite">
+      <div class="mode-banner online" id="modeBanner" role="status" aria-live="polite" hidden>
         <span id="modeIcon" aria-hidden="true">☁</span>
         <span id="modeText">Checking assistant server…</span>
         <button type="button" id="retryBtn" hidden>Retry</button>
       </div>
 
-      <main class="main-wrap" id="main-content">
+      <!-- FIRST RUN STEP 1: FULL-SCREEN LANGUAGE PICKER -->
+      <section class="startup-screen" id="introLangScreen" aria-label="Choose your language" hidden>
         <div class="watermark-layer" aria-hidden="true"></div>
+        <div class="startup-card">
+          <img class="startup-avatar" src="/static/img/robolexi_avatar.png" alt="Robolexi portrait">
+          <p class="step-label" id="introStep1Label">Step 1 of 2 — Choose your language</p>
+          <p class="q-title" id="introPickLangTitle">Hello! I'm Robolexi, your guide for Nigerian disability rights.</p>
+          <p class="muted" id="introPickLangSub">All screens will switch to your chosen language. Official Nigerian law quotes always stay in English.</p>
+          <div class="lang-list" id="introLangList"></div>
+        </div>
+      </section>
 
-        <!-- TAB 0: CHAT -->
-        <section class="tab-panel active" id="panel-chat" aria-label="Chat">
-          <div class="chat-top-row">
-            <div class="lang-chips" id="chatLangChips" aria-label="Choose language"></div>
-            <button type="button" class="clear-btn" id="clearChatBtn" hidden>Clear</button>
-          </div>
+      <!-- FIRST RUN STEP 2: FULL-SCREEN OPTIONAL NAME -->
+      <section class="startup-screen" id="introNameScreen" aria-label="Optional name" hidden>
+        <div class="watermark-layer" aria-hidden="true"></div>
+        <div class="startup-card">
+          <img class="startup-avatar" src="/static/img/robolexi_avatar.png" alt="Robolexi portrait">
+          <p class="step-label" id="introStep2Label">Step 2 of 2 — Optional name</p>
+          <p class="q-title" id="introPickNameTitle">What should I call you?</p>
+          <label for="introNameInput" class="sr-only" id="introNameAriaLabel">First name or nickname (optional)</label>
+          <input id="introNameInput" class="text-field" maxlength="32" placeholder="First name or nickname (optional)">
+          <p class="muted" id="introPrivacyNote">Saved only on this device so we can ask "Continue as [Name]?" next time — never shared. Tap Skip to stay anonymous.</p>
+          <button type="button" class="btn full" id="introUseNameBtn">Continue</button>
+          <button type="button" class="btn outline full" id="introSkipNameBtn">Skip / Stay anonymous</button>
+          <button type="button" class="btn sm outline" id="introBackLangBtn">Change language</button>
+        </div>
+      </section>
 
-          <div class="limit-bar" id="softLimitBar" hidden>
-            <span id="softLimitText"></span>
-            <div class="btn-grid">
-              <button type="button" class="btn sm" id="softStartFreshBtn">Start fresh</button>
-              <button type="button" class="btn sm outline" id="softKeepGoingBtn">Keep going</button>
+      <!-- RETURNING LAUNCH: WELCOME BACK CONFIRMATION -->
+      <section class="startup-screen" id="returningScreen" aria-label="Welcome back" hidden>
+        <div class="watermark-layer" aria-hidden="true"></div>
+        <div class="startup-card">
+          <img class="startup-avatar" src="/static/img/robolexi_avatar.png" alt="Robolexi portrait">
+          <h2 style="margin:0;color:var(--primary)" id="returningTitle">Welcome back!</h2>
+          <p class="q-title" id="returningQuestions"></p>
+          <div class="summary-chip-row">
+            <div class="summary-box">
+              <small id="rememberedNameLabel">Saved name</small>
+              <strong id="rememberedNameVal">Anonymous</strong>
+            </div>
+            <div class="summary-box">
+              <small id="rememberedLangLabel">Saved language</small>
+              <strong id="rememberedLangVal">English</strong>
             </div>
           </div>
+          <button type="button" class="btn full" id="returningContinueBtn">Continue</button>
+          <button type="button" class="btn outline full" id="returningChangeNameBtn">Change name / Stay anonymous</button>
+          <button type="button" class="btn outline full" id="returningChangeLangBtn">Change language</button>
+        </div>
+      </section>
 
-          <div class="scroll-area" id="chatScroll" aria-live="polite"></div>
+      <!-- MAIN APP SHELL (OPTION A: Chat first with bottom tabs) -->
+      <div class="main-shell" id="mainShell" hidden>
+        <main class="main-wrap" id="main-content">
+          <div class="watermark-layer" aria-hidden="true"></div>
 
-          <div class="limit-bar hard" id="hardLimitBar" hidden>
-            <strong id="hardLimitTitle"></strong>
-            <span id="hardLimitBody"></span>
-            <div class="btn-grid">
-              <button type="button" class="btn sm" id="hardStartFreshBtn">Start fresh</button>
-              <button type="button" class="btn sm outline" id="copyLastBtn">Copy last answer</button>
-            </div>
-          </div>
-
-          <div class="att-chip" id="attChip" hidden>
-            <span id="attChipText"></span>
-            <button type="button" class="btn sm outline" id="attRemoveBtn" aria-label="Remove attachment">✕</button>
-          </div>
-
-          <div class="composer-note" id="attachOfflineNote" hidden>Photo &amp; PDF AI reading needs internet</div>
-
-          <form class="composer" id="chatForm">
-            <input type="file" id="fileInput" accept="image/*,application/pdf,text/plain" hidden>
-            <button type="button" class="icon-btn" id="attachBtn" aria-label="Attach photo or PDF" title="Attach photo or PDF">📎</button>
-            <button type="button" class="icon-btn" id="micBtn" aria-label="Speak question" title="Speak question">🎤</button>
-            <label for="chatInput" class="sr-only">Message Robolexi</label>
-            <textarea id="chatInput" rows="1" placeholder="Ask about your rights or support groups…"></textarea>
-            <button type="submit" class="icon-btn primary" id="sendBtn" aria-label="Send message" title="Send">➤</button>
-          </form>
-        </section>
-
-        <!-- TAB 1: ABOUT (next to Chat) -->
-        <section class="tab-panel" id="panel-about" aria-label="About">
-          <div class="scroll-area">
-            <div class="card center">
-              <h2>Designed &amp; Built in Collaboration</h2>
-              <div class="logo-box">
-                <img src="/static/img/jjmb_logo.png" alt="JJMB Data Science Hub logo">
-              </div>
-              <strong>JJMB Data Science Hub</strong>
-              <span style="font-size:1.4rem;color:var(--primary);font-weight:700" aria-hidden="true">×</span>
-              <div class="logo-box">
-                <img src="/static/img/impact_mosaic_logo.png" alt="Impact Mosaic Nigeria disability unity emblem">
-              </div>
-              <strong>Impact Mosaic</strong>
+          <!-- TAB 0: CHAT -->
+          <section class="tab-panel active" id="panel-chat" aria-label="Chat">
+            <div class="chat-top-row">
+              <button type="button" class="lang-pill-btn" id="activeLangPill" aria-label="Active language: English. Open Settings to change.">
+                <span aria-hidden="true">🌐</span>
+                <span id="activeLangPillText">English</span>
+              </button>
+              <button type="button" class="new-chat-btn" id="newChatBtn">✚ New chat</button>
             </div>
 
-            <div class="card center">
-              <h2>About the Creator</h2>
-              <img class="creator-photo" src="/static/img/jerry_avatar.png" alt="Photo of Jerry Zachary Bannister">
-              <h3>Jerry Zachary Bannister</h3>
-              <p style="margin:0;color:var(--primary);font-weight:700;font-size:0.86rem">
-                Wheelchair user • Statistician, Data Scientist &amp; ML Builder
-              </p>
-              <p style="margin:0;font-size:0.88rem;line-height:1.45">
-                Built to assist disabled Nigerians — making Nigerian disability-rights law and verified support organisations free, accessible, and usable even without internet.
-              </p>
-              <a class="btn full" href="https://github.com/batestguy" target="_blank" rel="noopener">GitHub — @batestguy</a>
-              <a class="btn outline full" href="https://flutterwave.com/donate/gmyzcbwwzafs" target="_blank" rel="noopener">Support / Reach via Flutterwave</a>
-              <a class="btn outline full" href="mailto:batesthommie@gmail.com">Email — batesthommie@gmail.com</a>
-            </div>
-
-            <div class="card">
-              <h3>About Robolexi &amp; DRLCA</h3>
-              <p class="muted">
-                Checks Nigerian disability-rights law (Disability Act 2018, 1999 Constitution, Accessibility Regulations 2023) and connects you with 20 verified Nigerian support organisations. Online mode adds 6-agent AI replies, five languages, photo/PDF reading, and separate unverified Nigeria/Africa recent-case news.
-              </p>
-              <p class="muted">
-                <strong>Privacy:</strong> Conversations stay temporary in memory only and are never saved to disk. Optional names are forgotten when you clear the chat.
-              </p>
-              <hr style="width:100%;border:none;border-top:1px solid var(--border)">
-              <strong style="font-size:0.84rem">National helpline: DRAC Toll-Free 08000-3000-100</strong>
-              <p class="muted" id="aboutNotLegal"></p>
-              <p class="muted">Background photo: Onwuka Glory, Wikimedia Commons (CC BY 4.0) • HTML Phone Mode</p>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 2: HELP & NGOS -->
-        <section class="tab-panel" id="panel-ngos" aria-label="Help and NGOs">
-          <div class="scroll-area">
-            <label for="ngoSearch" class="sr-only">Search organisations</label>
-            <input type="search" id="ngoSearch" class="text-field" placeholder="Search by city, state, or disability…">
-            <p class="muted" id="ngoCount"></p>
-            <div id="ngoList" style="display:flex;flex-direction:column;gap:8px"></div>
-          </div>
-        </section>
-
-        <!-- TAB 3: SETTINGS -->
-        <section class="tab-panel" id="panel-settings" aria-label="Settings">
-          <div class="scroll-area">
-            <div class="card">
-              <h2>Accessibility &amp; Connection</h2>
-              <div class="setting-row">
-                <label for="hcToggle">High-contrast mode (black &amp; white, hides watermark)</label>
-                <input type="checkbox" class="switch" id="hcToggle">
-              </div>
-              <div>
-                <label for="scaleSlider" id="scaleLabel" style="font-weight:600;font-size:0.88rem">Text size: 1.0x</label>
-                <input type="range" id="scaleSlider" min="1.0" max="1.6" step="0.1" value="1.0" style="width:100%">
-              </div>
-              <div class="setting-row">
-                <label for="offlineToggle">Offline-only mode (limited features)</label>
-                <input type="checkbox" class="switch" id="offlineToggle">
-              </div>
-              <div class="setting-row">
-                <label for="wideToggle">Wide desktop view (remove phone bezel)</label>
-                <input type="checkbox" class="switch" id="wideToggle">
-              </div>
-              <div>
-                <p style="margin:0 0 6px;font-weight:600;font-size:0.88rem">Preferred language</p>
-                <div class="btn-grid" id="settingsLangChips"></div>
-                <p class="muted" style="margin-top:6px">Official Nigerian law text stays in English.</p>
-              </div>
+            <div class="limit-bar" id="softLimitBar" hidden>
+              <span id="softLimitText"></span>
               <div class="btn-grid">
-                <button type="button" class="btn" id="testConnBtn">Test connection</button>
-                <button type="button" class="btn outline" id="settingsNewChatBtn">New chat</button>
+                <button type="button" class="btn sm" id="softStartFreshBtn">Start fresh</button>
+                <button type="button" class="btn sm outline" id="softKeepGoingBtn">Keep going</button>
               </div>
-              <p class="muted" id="healthDetails"></p>
             </div>
-          </div>
-        </section>
-      </main>
 
-      <nav class="bottom-nav" aria-label="Main navigation">
-        <button type="button" class="nav-btn active" data-tab="chat"><span class="nav-icon" aria-hidden="true">💬</span><span id="navChat">Chat</span></button>
-        <button type="button" class="nav-btn" data-tab="about"><span class="nav-icon" aria-hidden="true">ℹ️</span><span id="navAbout">About</span></button>
-        <button type="button" class="nav-btn" data-tab="ngos"><span class="nav-icon" aria-hidden="true">🤝</span><span id="navNgos">Help &amp; NGOs</span></button>
-        <button type="button" class="nav-btn" data-tab="settings"><span class="nav-icon" aria-hidden="true">⚙️</span><span id="navSettings">Settings</span></button>
-      </nav>
+            <div class="scroll-area" id="chatScroll" aria-live="polite"></div>
+
+            <div class="limit-bar hard" id="hardLimitBar" hidden>
+              <strong id="hardLimitTitle"></strong>
+              <span id="hardLimitBody"></span>
+              <div class="btn-grid">
+                <button type="button" class="btn sm" id="hardStartFreshBtn">Start fresh</button>
+                <button type="button" class="btn sm outline" id="copyLastBtn">Copy last answer</button>
+              </div>
+            </div>
+
+            <div class="att-chip" id="attChip" hidden>
+              <span id="attChipText"></span>
+              <button type="button" class="btn sm outline" id="attRemoveBtn" aria-label="Remove attachment">✕</button>
+            </div>
+
+            <div class="composer-note" id="attachOfflineNote" hidden>Photo &amp; PDF AI reading needs internet</div>
+
+            <form class="composer" id="chatForm">
+              <input type="file" id="fileInput" accept="image/*,application/pdf,text/plain" hidden>
+              <button type="button" class="icon-btn" id="attachBtn" aria-label="Attach photo or PDF" title="Attach photo or PDF">📎</button>
+              <button type="button" class="icon-btn" id="micBtn" aria-label="Speak question" title="Speak question">🎤</button>
+              <label for="chatInput" class="sr-only" id="composerLabel">Message Robolexi</label>
+              <textarea id="chatInput" rows="1" placeholder="Ask about your rights or support groups…"></textarea>
+              <button type="submit" class="icon-btn primary" id="sendBtn" aria-label="Send message" title="Send">➤</button>
+            </form>
+          </section>
+
+          <!-- TAB 1: ABOUT -->
+          <section class="tab-panel" id="panel-about" aria-label="About">
+            <div class="scroll-area">
+              <div class="card center">
+                <h2 id="aboutCollabTitle">Designed &amp; Built in Collaboration</h2>
+                <div class="logo-box">
+                  <img src="/static/img/jjmb_logo.png" alt="JJMB Data Science Hub logo">
+                </div>
+                <strong>JJMB Data Science Hub</strong>
+                <span style="font-size:1.4rem;color:var(--primary);font-weight:700" aria-hidden="true">×</span>
+                <div class="logo-box">
+                  <img src="/static/img/impact_mosaic_logo.png" alt="Impact Mosaic Nigeria disability unity emblem">
+                </div>
+                <strong>Impact Mosaic</strong>
+              </div>
+
+              <div class="card center">
+                <h2 id="aboutCreatorTitle">About the Creator</h2>
+                <img class="creator-photo" src="/static/img/jerry_avatar.png" alt="Jerry Zachary Bannister">
+                <h3>Jerry Zachary Bannister</h3>
+                <p id="aboutCreatorRole" style="margin:0;color:var(--primary);font-weight:700;font-size:0.86rem">
+                  Wheelchair user • Statistician, Data Scientist &amp; ML Builder
+                </p>
+                <p id="aboutCreatorMission" style="margin:0;font-size:0.88rem;line-height:1.45">
+                  Built to assist disabled Nigerians — making Nigerian disability-rights law and verified support organisations free, accessible, and usable even without internet.
+                </p>
+                <a class="btn full" id="aboutGithubBtn" href="https://github.com/batestguy" target="_blank" rel="noopener">GitHub — @batestguy</a>
+                <a class="btn outline full" id="aboutDonateBtn" href="https://flutterwave.com/donate/gmyzcbwwzafs" target="_blank" rel="noopener">Support / Reach via Flutterwave</a>
+                <a class="btn outline full" id="aboutEmailBtn" href="mailto:batesthommie@gmail.com">Email — batesthommie@gmail.com</a>
+              </div>
+
+              <div class="card">
+                <h3 id="aboutAppTitle">About Robolexi &amp; DRLCA</h3>
+                <p class="muted" id="aboutAppBody">
+                  Checks Nigerian disability-rights law (Disability Act 2018, 1999 Constitution, Accessibility Regulations 2023) and connects you with 20 verified Nigerian support organisations.
+                </p>
+                <p class="muted">
+                  <strong id="aboutPrivacyLabel">Privacy:</strong>
+                  <span id="aboutPrivacyBody">Conversations stay temporary in memory only and are never saved to disk.</span>
+                </p>
+                <hr style="width:100%;border:none;border-top:1px solid var(--border)">
+                <strong style="font-size:0.84rem" id="aboutHelpline">National helpline: DRAC Toll-Free 08000-3000-100</strong>
+                <p class="muted" id="aboutNotLegal"></p>
+                <p class="muted" id="aboutPhotoCredit">Background photo: Onwuka Glory, Wikimedia Commons (CC BY 4.0) • HTML Phone Mode</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 2: HELP & NGOS -->
+          <section class="tab-panel" id="panel-ngos" aria-label="Help and NGOs">
+            <div class="scroll-area">
+              <div class="info-pill" id="ngoTransBanner" hidden></div>
+              <label for="ngoSearch" class="sr-only" id="ngoSearchAria">Search organisations</label>
+              <input type="search" id="ngoSearch" class="text-field" placeholder="Search by city, state, or disability…">
+              <p class="muted" id="ngoCount"></p>
+              <div id="ngoList" style="display:flex;flex-direction:column;gap:8px"></div>
+            </div>
+          </section>
+
+          <!-- TAB 3: SETTINGS -->
+          <section class="tab-panel" id="panel-settings" aria-label="Settings">
+            <div class="scroll-area">
+              <div class="card">
+                <h2 id="settingsTitle">Accessibility, Language &amp; Connection</h2>
+
+                <div id="settingsLangSection">
+                  <p id="settingsPreferredLangLabel" style="margin:0 0 6px;font-weight:700;font-size:0.9rem">Preferred language</p>
+                  <div class="btn-grid" id="settingsLangChips"></div>
+                  <p class="muted" id="settingsLangNote" style="margin-top:6px"></p>
+                </div>
+
+                <hr style="width:100%;border:none;border-top:1px solid var(--border)">
+
+                <div class="setting-row">
+                  <label for="hcToggle" id="hcLabel">High-contrast mode (black &amp; white, hides watermark)</label>
+                  <input type="checkbox" class="switch" id="hcToggle">
+                </div>
+                <div>
+                  <label for="scaleSlider" id="scaleLabel" style="font-weight:600;font-size:0.88rem">Text size: 1.0x</label>
+                  <input type="range" id="scaleSlider" min="1.0" max="1.6" step="0.1" value="1.0" style="width:100%">
+                </div>
+                <div class="setting-row">
+                  <label for="offlineToggle" id="offlineToggleLabel">Offline-only mode (limited features)</label>
+                  <input type="checkbox" class="switch" id="offlineToggle">
+                </div>
+                <div class="setting-row">
+                  <label for="wideToggle" id="wideToggleLabel">Wide desktop view (remove phone bezel)</label>
+                  <input type="checkbox" class="switch" id="wideToggle">
+                </div>
+
+                <div class="btn-grid">
+                  <button type="button" class="btn" id="testConnBtn">Test connection</button>
+                  <button type="button" class="btn outline" id="replayIntroBtn">Switch person / replay welcome</button>
+                </div>
+                <p class="muted" id="healthDetails"></p>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <nav class="bottom-nav" id="bottomNav" aria-label="Main navigation">
+          <button type="button" class="nav-btn active" data-tab="chat"><span class="nav-icon" aria-hidden="true">💬</span><span id="navChat">Chat</span></button>
+          <button type="button" class="nav-btn" data-tab="about"><span class="nav-icon" aria-hidden="true">ℹ️</span><span id="navAbout">About</span></button>
+          <button type="button" class="nav-btn" data-tab="ngos"><span class="nav-icon" aria-hidden="true">🤝</span><span id="navNgos">Help &amp; NGOs</span></button>
+          <button type="button" class="nav-btn" data-tab="settings"><span class="nav-icon" aria-hidden="true">⚙️</span><span id="navSettings">Settings</span></button>
+        </nav>
+      </div>
     </div>
   </div>
 
   <script>
   (function () {
+    const PREFS_KEY = "robolexi_prefs_v1";
+    const I18N_CACHE_KEY = "robolexi_i18n_v1";
     const SOFT_LIMIT = 25;
     const HARD_LIMIT = 50;
+    const SPLASH_MS = 7000;
+
     const LANGS = [
-      { code: "en", label: "English", short: "EN" },
-      { code: "pcm", label: "Nigerian Pidgin", short: "Pidgin" },
-      { code: "ha", label: "Hausa", short: "HA" },
-      { code: "ig", label: "Igbo", short: "IG" },
-      { code: "yo", label: "Yorùbá", short: "YO" }
+      { code: "en", label: "English", tag: "EN", bcp47: "en-NG" },
+      { code: "pcm", label: "Nigerian Pidgin", tag: "PCM", bcp47: "en-NG" },
+      { code: "ha", label: "Hausa", tag: "HA", bcp47: "ha-NG" },
+      { code: "ig", label: "Igbo", tag: "IG", bcp47: "ig-NG" },
+      { code: "yo", label: "Yorùbá", tag: "YO", bcp47: "yo-NG" }
     ];
 
-    const I18N = {
-      en: {
-        helpline: "National helpline: DRAC Toll-Free 08000-3000-100",
-        notLegal: "General information from Nigerian law — not legal advice, not yet checked by a lawyer.",
-        online: "Online — Full AI assistant ready (multilingual & photo reading)",
-        checking: "Checking assistant server…",
-        offlineManual: "Offline mode (limited features): Searching saved English Nigerian laws & support groups only. Turn off Offline Mode for AI chat, other languages & photo reading.",
-        offlineErr: "Offline mode (limited features): Assistant server unreachable. Searching saved English Nigerian laws & support groups only.",
-        collab: "Designed by JJMB Data Science Hub & Impact Mosaic",
-        step1: "Step 1 — Select your preferred language",
-        pickLang: "Hello! I'm Robolexi, your AI guide for Nigerian disability rights.\n\nWhich language would you like me to speak with you in?",
-        pickLangSub: "I will reply in your chosen language when online. Official Nigerian law quotes always stay in English.",
-        pickName: "What should I call you?",
-        nameHint: "First name or nickname (optional)",
-        privacy: "Only used during this chat — never saved or shared.",
-        useName: "Use this name",
-        skip: "Skip / Stay anonymous",
-        changeLang: "Change language",
-        clear: "Clear",
-        inputHint: "Ask about your rights…",
-        attachOffline: "Photo & PDF AI reading needs internet",
-        softLimit: "This chat is getting long (25+ replies). Starting fresh keeps the app fast and private.",
-        hardTitle: "50-reply chat limit reached",
-        hardBody: "Clear this chat to start fresh and keep answers sharp and private.",
-        readyNamed: "Hello {name}! I'm Robolexi. You can ask me about your disability rights in Nigeria or find verified support groups. I'm ready whenever you are.",
-        readyAnon: "Hello! I'm Robolexi. No problem at all — we'll keep this chat anonymous. Ask me about your disability rights in Nigeria or find verified support groups.",
-        verified: "Verified AI explanation",
-        recentCases: "Recent Cases & News (Unverified Web Context)",
-        tabs: ["Chat", "About", "Help & NGOs", "Settings"]
-      },
-      pcm: {
-        helpline: "National helpline: DRAC Toll-Free 08000-3000-100",
-        notLegal: "Dis na general law gist — no be legal advice, lawyer never check am.",
-        online: "Online — Full AI assistant dey work (languages & photo reading)",
-        checking: "Dey check server…",
-        offlineManual: "Offline mode (limited features): Na only saved English Nigerian law & help groups dey work now. Go online for AI chat, other languages & photo reading.",
-        offlineErr: "Offline mode (limited features): Server no respond. Na only saved English law & help groups dey work now.",
-        collab: "Na JJMB Data Science Hub & Impact Mosaic design am",
-        step1: "Step 1 — Pick the language wey you prefer",
-        pickLang: "How far! Na me be Robolexi, your AI guide for Nigerian disability rights.\n\nWhich language you want make we talk with?",
-        pickLangSub: "I go reply you for your chosen language when online. Exact law text go still dey English.",
-        pickName: "Wetin make I call you?",
-        nameHint: "First name or nickname (optional)",
-        privacy: "Na only for this chat — we no dey save or share am.",
-        useName: "Use this name",
-        skip: "Skip / Stay anonymous",
-        changeLang: "Change language",
-        clear: "Clear",
-        inputHint: "Ask about your rights…",
-        attachOffline: "Photo & PDF reading need internet",
-        softLimit: "This chat don long (25+ replies). To start fresh go make app fast and private.",
-        hardTitle: "50-reply limit don reach",
-        hardBody: "Clear this chat make we start fresh so answer go sharp and private.",
-        readyNamed: "How far {name}! Na me be Robolexi. Ask me about your disability rights for Nigeria or verified help groups. I ready.",
-        readyAnon: "How far! Na me be Robolexi. No wahala — we go keep this chat anonymous. Ask me about your disability rights for Nigeria or help groups.",
-        verified: "Verified AI answer",
-        recentCases: "Recent Cases & News (Unverified Web Gist)",
-        tabs: ["Chat", "About", "Help & NGOs", "Settings"]
-      },
-      ha: {
-        helpline: "Lambar agaji: DRAC Toll-Free 08000-3000-100",
-        notLegal: "Wannan bayani ne na gabaɗaya — ba shawara ta doka ba ce (ba mai magana da yaren da ya duba ba).",
-        online: "A kan layi — cikakken mataimakin AI yana aiki",
-        checking: "Ana duba sabar…",
-        offlineManual: "Yanayin babu intanet (iyakantaccen aiki): Binciken dokokin Turanci da ƙungiyoyi ne kawai ke aiki.",
-        offlineErr: "Yanayin babu intanet (iyakantaccen aiki): Ba a sami sabar ba. Binciken dokoki da ƙungiyoyi ne kawai ke aiki.",
-        collab: "JJMB Data Science Hub da Impact Mosaic ne suka tsara shi",
-        step1: "Mataki na 1 — Zaɓi harshen da kake so",
-        pickLang: "Sannu! Sunana Robolexi, mataimakiyar AI ta haƙƙin nakasassu a Najeriya.\n\nWane harshe kake so mu yi magana da shi?",
-        pickLangSub: "Zan amsa maka da harshen da ka zaɓa a kan layi. Ainihin doka tana ci gaba da kasancewa a Turanci.",
-        pickName: "Yaya zan kira ka?",
-        nameHint: "Suna ko laƙabi (ba dole ba)",
-        privacy: "Ana amfani da shi a wannan tattaunawa kawai — ba a adanawa ko raba shi.",
-        useName: "Yi amfani da wannan suna",
-        skip: "Tsallake / Ci gaba ba tare da suna ba",
-        changeLang: "Canja harshe",
-        clear: "Share",
-        inputHint: "Tambayi game da haƙƙinka…",
-        attachOffline: "Karanta hoto da PDF yana buƙatar intanet",
-        softLimit: "Wannan tattaunawa ta yi tsawo (amsoshi 25+). Fara sabo zai kiyaye sauri da sirri.",
-        hardTitle: "An kai iyakar amsoshi 50",
-        hardBody: "Share wannan tattaunawa domin fara sabo da kiyaye sirri.",
-        readyNamed: "Sannu {name}! Sunana Robolexi. Za ka iya tambaya game da haƙƙin nakasassu a Najeriya ko nemo ƙungiyoyin tallafi.",
-        readyAnon: "Sannu! Sunana Robolexi. Ba matsala — za mu kiyaye wannan tattaunawa a ɓoye. Tambayi game da haƙƙinka a Najeriya.",
-        verified: "Bayanin AI da aka tabbatar",
-        recentCases: "Sabbin Shari'o'i da Labarai (Ba a Tabbatar Ba)",
-        tabs: ["Tattaunawa", "Game da Mu", "Taimako", "Saituna"]
-      },
-      ig: {
-        helpline: "Nọmba enyemaka: DRAC Toll-Free 08000-3000-100",
-        notLegal: "Nke a bụ ozi izugbe — ọ bụghị ndụmọdụ iwu (onye asụsụ elebeghị ya).",
-        online: "Na ntanetị — onye enyemaka AI zuru ezu dị njikere",
-        checking: "Na-enyocha sava…",
-        offlineManual: "Ọnọdụ enweghị ntanetị (obere ọrụ): Naanị ọchụchọ iwu Bekee na otu enyemaka na-arụ ọrụ.",
-        offlineErr: "Ọnọdụ enweghị ntanetị (obere ọrụ): Sava adịghị. Naanị ọchụchọ iwu na otu enyemaka na-arụ ọrụ.",
-        collab: "JJMB Data Science Hub na Impact Mosaic mere ya",
-        step1: "Nzọụkwụ 1 — Họrọ asụsụ ị chọrọ",
-        pickLang: "Ndewo! Aha m bụ Robolexi, onye enyemaka AI maka ikike ndị nwere nkwarụ na Naịjirịa.\n\nAsụsụ dị aṅaa ka ị chọrọ ka anyị jiri kwurịta okwu?",
-        pickLangSub: "Aga m aza gị n'asụsụ ị họọrọ mgbe ị nọ na ntanetị. Ederede iwu ga-anọgide na Bekee.",
-        pickName: "Gịnị ka m ga-akpọ gị?",
-        nameHint: "Aha gị (ọ bụghị iwu)",
-        privacy: "Naanị maka nkata a — a naghị echekwa ma ọ bụ ekesa ya.",
-        useName: "Jiri aha a",
-        skip: "Wụfee / Nọrọ na nzuzo",
-        changeLang: "Gbanwee asụsụ",
-        clear: "Hichapụ",
-        inputHint: "Jụọ gbasara ikike gị…",
-        attachOffline: "Ịgụ foto na PDF chọrọ ntanetị",
-        softLimit: "Nkata a na-eto ogologo (azịza 25+). Ịmalite ọhụrụ na-eme ka ngwa dị ngwa ma dị nzuzo.",
-        hardTitle: "Eruola oke azịza 50",
-        hardBody: "Hichapụ nkata a ka ị malite ọhụrụ ma chebe nzuzo gị.",
-        readyNamed: "Ndewo {name}! Aha m bụ Robolexi. Ị nwere ike ịjụ maka ikike ndị nwere nkwarụ na Naịjirịa ma ọ bụ otu enyemaka.",
-        readyAnon: "Ndewo! Aha m bụ Robolexi. Nsogbu adịghị — nkata a ga-abụ na nzuzo. Jụọ maka ikike gị na Naịjirịa.",
-        verified: "Nkọwa AI a kwadoro",
-        recentCases: "Ikpe Ọhụrụ na Akụkọ (Akwadoghị na Web)",
-        tabs: ["Nkata", "Gbasara Anyị", "Enyemaka", "Ntọala"]
-      },
-      yo: {
-        helpline: "Nọ́mbà ìrànlọ́wọ́: DRAC Toll-Free 08000-3000-100",
-        notLegal: "Àlàyé gbogbogbò ni èyí — kì í ṣe ìmọ̀ràn òfin (a kò tíì ṣàyẹ̀wò ìtumọ̀ èdè).",
-        online: "Lórí ayélujára — olùrànlọ́wọ́ AI ṣetan ní kíkún",
-        checking: "Ń ṣàyẹ̀wò sáfà…",
-        offlineManual: "Ìpo àìsí ayélujára (iṣẹ́ tó lopin): Ìwárí òfin Gẹ̀ẹ́sì àti àwọn àjọ nìkan ló ń ṣiṣẹ́.",
-        offlineErr: "Ìpo àìsí ayélujára (iṣẹ́ tó lopin): Kò lè dé sáfà. Ìwárí òfin àti àwọn àjọ nìkan ló ń ṣiṣẹ́.",
-        collab: "JJMB Data Science Hub àti Impact Mosaic ló ṣe é",
-        step1: "Ìgbésẹ̀ 1 — Yan èdè tí o fẹ́ràn",
-        pickLang: "Ẹ n lẹ́! Orúkọ mi ni Robolexi, olùrànlọ́wọ́ AI fún ẹ̀tọ́ àwọn alábàákùsọ̀ ní Nàìjíríà.\n\nÈdè wo ni o fẹ́ kí á fi sọ̀rọ̀ pọ̀?",
-        pickLangSub: "Mo máa dáhùn ní èdè tí o yàn lórí ayélujára. Òfin gangan yóò wà ní Gẹ̀ẹ́sì.",
-        pickName: "Kí ni kí n máa pè ọ́?",
-        nameHint: "Orúkọ tàbí ìnagijẹ (kò pọn dandan)",
-        privacy: "Fún ìfọ̀rọ̀wérọ̀ yìí nìkan — a kì í pamọ́ tàbí pín in.",
-        useName: "Lo orúkọ yìí",
-        skip: "Fò ó / Dúró ní àìmọ̀",
-        changeLang: "Yí èdè padà",
-        clear: "Pa rẹ́",
-        inputHint: "Béèrè nípa ẹ̀tọ́ rẹ…",
-        attachOffline: "Kíkà fọ́tò àti PDF nílò ayélujára",
-        softLimit: "Ìfọ̀rọ̀wérọ̀ yìí ti gùn (ìdáhùn 25+). Bíbẹ̀rẹ̀ tuntun jẹ́ kí ó yára tí ó sì dúró ní àṣírí.",
-        hardTitle: "Ó ti dé òpin ìdáhùn 50",
-        hardBody: "Pa ìfọ̀rọ̀wérọ̀ yìí rẹ́ láti bẹ̀rẹ̀ tuntun kí ó sì wà ní àṣírí.",
-        readyNamed: "Ẹ n lẹ́ {name}! Orúkọ mi ni Robolexi. O lè béèrè nípa ẹ̀tọ́ rẹ ní Nàìjíríà tàbí wá àjọ ìrànlọ́wọ́.",
-        readyAnon: "Ẹ n lẹ́! Orúkọ mi ni Robolexi. Kò sí wàhálà — ìfọ̀rọ̀wérọ̀ yìí yóò wà ní àṣírí. Béèrè nípa ẹ̀tọ́ rẹ ní Nàìjíríà.",
-        verified: "Àlàyé AI tí a fìdí rẹ̀ múlẹ̀",
-        recentCases: "Àwọn Ẹjọ́ Tuntun & Ìròyìn (A kò tíì fìdí rẹ̀ múlẹ̀)",
-        tabs: ["Ìfọ̀rọ̀wérọ̀", "Nípa Wa", "Ìrànlọ́wọ́", "Ètò"]
-      }
+    const FALLBACK_EN = {
+      appAriaLabel: "Robolexi Nigerian Disability Rights App",
+      skipLink: "Skip to main content",
+      toolbarLabel: "HTML Phone Mode — zero emulator required",
+      switchWide: "Switch to Wide View",
+      switchPhone: "Switch to Phone View",
+      splashSubtitle: "Nigerian Disability Rights Law App",
+      splashDevBy: "Developed by",
+      splashContinue: "Tap to continue",
+      helpline: "National helpline: DRAC Toll-Free 08000-3000-100",
+      call: "Call",
+      callHelplineAria: "Call DRAC Toll-Free 08000-3000-100",
+      notLegal: "General information from Nigerian law — not legal advice, not yet checked by a lawyer.",
+      online: "Online — Full AI assistant ready (all 5 languages & photo reading)",
+      checking: "Checking assistant server…",
+      offlineManual: "Offline mode (limited features): Searching saved English Nigerian laws & support groups only.",
+      offlineErr: "Offline mode (limited features): Assistant server unreachable. Searching saved English Nigerian laws & support groups only.",
+      retry: "Retry",
+      step1: "Step 1 of 2 — Choose your language",
+      pickLang: "Hello! I'm Robolexi, your guide for Nigerian disability rights.\n\nWhich language would you like to use?",
+      pickLangSub: "All screens will switch to your chosen language. Official Nigerian law quotes always stay in English.",
+      step2: "Step 2 of 2 — Optional name",
+      pickName: "What should I call you?",
+      nameHint: "First name or nickname (optional)",
+      privacyDeviceOnly: "Saved only on this device so we can ask \"Continue as [Name]?\" next time — never shared. Tap Skip to stay anonymous.",
+      useName: "Continue",
+      skip: "Skip / Stay anonymous",
+      changeLang: "Change language",
+      welcomeBackTitle: "Welcome back!",
+      continueAsQ: "Continue as {name}?",
+      continueAnonQ: "Continue anonymously?",
+      continueLangQ: "Continue with {lang}?",
+      continueNamedBtn: "Continue as {name} ({lang})",
+      continueAnonBtn: "Continue with {lang}",
+      switchNameBtn: "Change name / Stay anonymous",
+      changeLangBtn: "Change language",
+      rememberedLangLabel: "Saved language",
+      rememberedNameLabel: "Saved name",
+      anonymousLabel: "Anonymous",
+      newChat: "New chat",
+      langPillAria: "Active language: {lang}. Open Settings to change.",
+      openNgosCta: "Browse Help & NGOs",
+      readyNamed: "Hello {name}! I'm Robolexi. Ask me about your disability rights in Nigeria or find verified support groups. I'm ready whenever you are.",
+      readyAnon: "Hello! I'm Robolexi. No problem at all — we'll keep this chat anonymous. Ask me about your disability rights in Nigeria or find verified support groups.",
+      inputHint: "Ask about your rights or support groups…",
+      composerLabel: "Message Robolexi",
+      attPlaceholder: "(Attachment)",
+      attachOffline: "Photo & PDF AI reading needs internet",
+      attachAria: "Attach photo or PDF",
+      micAria: "Speak question",
+      sendAria: "Send message",
+      removeAttAria: "Remove attachment",
+      fileTooBig: "File must be 10 MB or smaller.",
+      voiceUnsupported: "Voice input is not supported in this browser.",
+      thinkingOnline: "Robolexi is checking laws & citations…",
+      thinkingOffline: "Robolexi is searching saved laws offline…",
+      verified: "Verified AI explanation",
+      readAloud: "Read aloud",
+      stopReading: "Stop",
+      citedExcerpts: "Cited law excerpts ({n})",
+      lawEnglishNote: "Official Nigerian law text is quoted verbatim in English.",
+      offlineBadge: "Offline search (limited)",
+      offlineTransNote: "Offline mode: AI translation needs internet. Showing exact saved English law excerpts.",
+      offlineSearchDetail: "{n} excerpt(s)",
+      recentCases: "Recent Cases & News (Unverified Web Context)",
+      softLimit: "This chat is getting long (25+ replies). Starting fresh keeps the app fast and private.",
+      startFresh: "Start fresh",
+      keepGoing: "Keep going",
+      hardTitle: "50-reply chat limit reached",
+      hardBody: "Start a new chat to keep answers sharp and private.",
+      copyLast: "Copy last answer",
+      copied: "Copied!",
+      noReplyOffline: "I could not find matching text in the saved Nigerian disability law documents.",
+      agentIntake: "Intake & Multimodal",
+      agentSupervisor: "Supervisor",
+      agentLegal: "Legal Rights Agent",
+      agentNgo: "NGO & Helpline Agent",
+      agentNews: "Recent Cases & News Agent",
+      agentVerifier: "Safety & Citation Verifier",
+      agentOffline: "Browser Offline Search",
+      aboutCollabTitle: "Designed & Built in Collaboration",
+      aboutCreatorTitle: "About the Creator",
+      aboutCreatorRole: "Wheelchair user • Statistician, Data Scientist & ML Builder",
+      aboutCreatorMission: "Built to assist disabled Nigerians — making Nigerian disability-rights law and verified support organisations free, accessible, and usable even without internet.",
+      aboutGithubBtn: "GitHub — @batestguy",
+      aboutDonateBtn: "Support / Reach via Flutterwave",
+      aboutEmailBtn: "Email — batesthommie@gmail.com",
+      aboutAppTitle: "About Robolexi & DRLCA",
+      aboutAppBody: "Checks Nigerian disability-rights law (Disability Act 2018, 1999 Constitution, Accessibility Regulations 2023) and connects you with 20 verified Nigerian support organisations.",
+      aboutPrivacyLabel: "Privacy:",
+      aboutPrivacyBody: "Conversations stay temporary in memory only and are never saved to disk.",
+      aboutPhotoCredit: "Background photo: Onwuka Glory, Wikimedia Commons (CC BY 4.0) • HTML Phone Mode",
+      ngoSearchHint: "Search by city, state, or disability…",
+      ngoCount: "{n} organisation(s) — DRAC helpline pinned first",
+      ngoNoMatches: "No matching organisations found. Call the DRAC Toll-Free helpline at 08000-3000-100 for help.",
+      ngoTransBanner: "Organisation names and phone numbers stay exact. Descriptions are translated for easier reading and have not yet been reviewed by a native speaker.",
+      phoneLabel: "Phone:",
+      emailLabel: "Email:",
+      websiteLabel: "Website:",
+      settingsTitle: "Accessibility, Language & Connection",
+      preferredLang: "Preferred language",
+      langLawNote: "Changes every screen immediately. Official Nigerian law quotes always stay in English.",
+      highContrast: "High-contrast mode (black & white, hides watermark)",
+      textSize: "Text size: {x}x",
+      offlineOnly: "Offline-only mode (limited features)",
+      wideView: "Wide desktop view (remove phone bezel)",
+      testConn: "Test connection",
+      replayIntroBtn: "Switch person / replay welcome",
+      healthConnected: "Connected — {chunks} law sections ready",
+      healthOffline: "Server unreachable — using saved offline laws and support groups",
+      healthChecking: "Checking connection…",
+      tabs: ["Chat", "About", "Help & NGOs", "Settings"]
     };
 
+    let i18nBundle = { ui: { en: FALLBACK_EN }, ngos: {} };
+    try {
+      const cached = localStorage.getItem(I18N_CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && parsed.ui && parsed.ui.en) i18nBundle = parsed;
+      }
+    } catch (_) {}
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(PREFS_KEY);
+        if (!raw) return { onboarded: false, lang: "en", name: "" };
+        const p = JSON.parse(raw);
+        const validLang = LANGS.some((l) => l.code === p.lang) ? p.lang : "en";
+        return {
+          onboarded: Boolean(p.onboarded),
+          lang: validLang,
+          name: cleanName(p.name)
+        };
+      } catch (_) {
+        return { onboarded: false, lang: "en", name: "" };
+      }
+    }
+
+    function savePrefs() {
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify({
+          onboarded: state.onboarded,
+          lang: state.lang,
+          name: state.userName
+        }));
+      } catch (_) {}
+    }
+
+    function cleanName(raw) {
+      const cleaned = String(raw || "").trim().replace(/\s+/g, " ").slice(0, 32);
+      if (!cleaned || cleaned.split(" ").length > 3) return "";
+      return /^[\p{L}\s'\u2019-]+$/u.test(cleaned) ? cleaned : "";
+    }
+
+    const saved = loadPrefs();
     const state = {
+      screen: "SPLASH", // SPLASH | INTRO_LANG | INTRO_NAME | RETURNING | MAIN
+      onboarded: saved.onboarded,
       tab: "chat",
-      lang: "en",
-      step: "PICK_LANGUAGE", // PICK_LANGUAGE | PICK_NAME | DONE
-      userName: "",
+      lang: saved.lang,
+      userName: saved.name,
       threadId: "web-" + Math.random().toString(36).slice(2, 10),
-      mode: "checking", // checking | online | offline-manual | offline-err
+      mode: "checking",
+      lastHealthChunks: 0,
       offlineOnly: false,
       highContrast: false,
       scale: 1.0,
@@ -1071,11 +1422,19 @@
       sending: false,
       pendingFile: null,
       messages: [],
+      splashTimer: null,
       bundle: {
-        ngos: [{ name: "DRAC Toll-Free (National Helpline)", phone: "08000-3000-100", location: "Nigeria (national)", disability_focus: "national helpline", description: "National disability helpline -- always listed first.", is_helpline: true }],
+        ngos: [{
+          name: "DRAC Toll-Free (National Helpline)",
+          phone: "08000-3000-100",
+          location: "Nigeria (national)",
+          disability_focus: "national helpline",
+          description: "National disability helpline -- always listed first.",
+          is_helpline: true
+        }],
         chunks: [],
         status_notes: {},
-        refusal_message: "I could not find matching text in the saved Nigerian disability law documents."
+        refusal_message: FALLBACK_EN.noReplyOffline
       }
     };
 
@@ -1084,7 +1443,106 @@
     const fmtBold = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     const isOffline = () => state.offlineOnly || state.mode === "offline-manual" || state.mode === "offline-err";
     const replyCount = () => state.messages.filter((m) => !m.isUser && m.response).length;
-    const t = () => I18N[state.lang] || I18N.en;
+    const langMeta = (code) => LANGS.find((l) => l.code === (code || state.lang)) || LANGS[0];
+    const t = () => Object.assign({}, FALLBACK_EN, (i18nBundle.ui && i18nBundle.ui.en) || {}, (i18nBundle.ui && i18nBundle.ui[state.lang]) || {});
+
+    function agentLabel(raw) {
+      const s = t();
+      const map = {
+        "Intake & Multimodal": s.agentIntake,
+        "Supervisor": s.agentSupervisor,
+        "Legal Rights Agent": s.agentLegal,
+        "NGO & Helpline Agent": s.agentNgo,
+        "Recent Cases & News Agent": s.agentNews,
+        "Safety & Citation Verifier": s.agentVerifier,
+        "Browser Offline Search": s.agentOffline
+      };
+      return map[raw] || raw;
+    }
+
+    function ngoLocalized(n) {
+      if (state.lang === "en") {
+        return {
+          location: n.location || "",
+          disability_focus: n.disability_focus || "",
+          description: n.description || ""
+        };
+      }
+      const tr = (i18nBundle.ngos && i18nBundle.ngos[n.name] && i18nBundle.ngos[n.name][state.lang]) || null;
+      if (!tr) {
+        return {
+          location: n.location || "",
+          disability_focus: n.disability_focus || "",
+          description: n.description || ""
+        };
+      }
+      return {
+        location: tr.location || n.location || "",
+        disability_focus: tr.disability_focus || n.disability_focus || "",
+        description: tr.description || n.description || ""
+      };
+    }
+
+    function switchTab(tab, focusLang) {
+      state.tab = tab;
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-tab") === tab));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${tab}`));
+      if (tab === "settings" && focusLang) {
+        const sec = $("settingsLangSection");
+        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function showScreen(screen) {
+      state.screen = screen;
+      const isSplash = screen === "SPLASH";
+      $("splashScreen").hidden = !isSplash;
+      $("helplineHeader").hidden = isSplash;
+      $("modeBanner").hidden = isSplash;
+      $("introLangScreen").hidden = screen !== "INTRO_LANG";
+      $("introNameScreen").hidden = screen !== "INTRO_NAME";
+      $("returningScreen").hidden = screen !== "RETURNING";
+      $("mainShell").hidden = screen !== "MAIN";
+      applyChrome();
+      if (screen === "MAIN") renderChat();
+      if (screen === "INTRO_NAME") {
+        $("introNameInput").value = state.userName || "";
+        setTimeout(() => { try { $("introNameInput").focus(); } catch (_) {} }, 50);
+      }
+    }
+
+    function advanceFromSplash() {
+      if (state.splashTimer) {
+        clearTimeout(state.splashTimer);
+        state.splashTimer = null;
+      }
+      if (state.screen !== "SPLASH") return;
+      showScreen(state.onboarded ? "RETURNING" : "INTRO_LANG");
+    }
+
+    function makeGreetingText() {
+      const s = t();
+      return state.userName ? s.readyNamed.replace("{name}", state.userName) : s.readyAnon;
+    }
+
+    function enterMainWithGreeting() {
+      state.onboarded = true;
+      savePrefs();
+      if (state.messages.length === 0) {
+        state.messages.push({ isUser: false, isGreeting: true, text: makeGreetingText(), response: null });
+      } else {
+        refreshGreetingBubble();
+      }
+      switchTab("chat");
+      showScreen("MAIN");
+    }
+
+    function refreshGreetingBubble() {
+      const hasUserMsg = state.messages.some((m) => m.isUser);
+      if (!hasUserMsg && state.messages.length === 1 && state.messages[0].isGreeting) {
+        state.messages[0].text = makeGreetingText();
+      }
+    }
 
     function roboBubble(innerHtml, soft) {
       const bg = soft ? "var(--surface-soft)" : "var(--surface)";
@@ -1104,27 +1562,121 @@
         </div>`;
     }
 
+    function applyHealthText() {
+      const s = t();
+      if (state.mode === "online" && state.lastHealthChunks > 0) {
+        $("healthDetails").textContent = s.healthConnected.replace("{chunks}", String(state.lastHealthChunks));
+      } else if (state.mode === "checking") {
+        $("healthDetails").textContent = s.healthChecking;
+      } else {
+        $("healthDetails").textContent = s.healthOffline;
+      }
+    }
+
     function applyChrome() {
       const s = t();
-      $("helplineTitle").textContent = s.helpline;
-      $("notLegalLine").textContent = s.notLegal;
-      $("aboutNotLegal").textContent = s.notLegal;
-      $("chatInput").placeholder = s.inputHint;
-      $("clearChatBtn").textContent = s.clear;
-      $("attachOfflineNote").textContent = s.attachOffline;
-      $("navChat").textContent = s.tabs[0];
-      $("navAbout").textContent = s.tabs[1];
-      $("navNgos").textContent = s.tabs[2];
-      $("navSettings").textContent = s.tabs[3];
+      const lm = langMeta(state.lang);
+      document.documentElement.lang = state.lang;
 
+      // Global chrome & accessibility labels
+      $("phoneFrame").setAttribute("aria-label", s.appAriaLabel);
+      $("introLangScreen").setAttribute("aria-label", s.step1);
+      $("introNameScreen").setAttribute("aria-label", s.step2);
+      $("returningScreen").setAttribute("aria-label", s.welcomeBackTitle);
+      $("panel-chat").setAttribute("aria-label", s.tabs[0]);
+      $("panel-about").setAttribute("aria-label", s.tabs[1]);
+      $("panel-ngos").setAttribute("aria-label", s.tabs[2]);
+      $("panel-settings").setAttribute("aria-label", s.tabs[3]);
+      $("skipLink").textContent = s.skipLink;
+      $("toolbarLabel").textContent = s.toolbarLabel;
+      $("toggleWideBtn").textContent = state.wide ? s.switchPhone : s.switchWide;
+
+      // Splash
+      $("splashSubtitle").textContent = s.splashSubtitle;
+      $("splashDevBy").textContent = s.splashDevBy;
+      $("splashContinueBtn").textContent = s.splashContinue;
+
+      // Helpline bar
+      $("helplineTitle").textContent = s.helpline;
+      $("headerCallLabel").textContent = s.call;
+      $("headerCallBtn").setAttribute("aria-label", s.callHelplineAria);
+      $("notLegalLine").textContent = s.notLegal;
+
+      // Connection banner
       const banner = $("modeBanner");
-      banner.className = "mode-banner " + (state.mode === "online" ? "online" : state.mode === "offline-manual" ? "offline-manual" : state.mode === "offline-err" ? "offline-err" : "online");
+      banner.className = "mode-banner " + (
+        state.mode === "online" ? "online" :
+        state.mode === "offline-manual" ? "offline-manual" :
+        state.mode === "offline-err" ? "offline-err" : "online"
+      );
       $("modeIcon").textContent = state.mode === "online" ? "☁" : state.mode === "checking" ? "⟳" : "⚠";
       $("modeText").textContent =
         state.mode === "online" ? s.online :
         state.mode === "offline-manual" ? s.offlineManual :
         state.mode === "offline-err" ? s.offlineErr : s.checking;
+      $("retryBtn").textContent = s.retry;
       $("retryBtn").hidden = state.mode !== "offline-err";
+
+      // First-run Step 1: Language picker
+      $("introStep1Label").textContent = s.step1;
+      $("introPickLangTitle").textContent = s.pickLang;
+      $("introPickLangSub").textContent = s.pickLangSub;
+      $("introLangList").innerHTML = LANGS.map((l) =>
+        `<button type="button" class="lang-choice-btn" data-intro-lang="${l.code}">
+           <span>${esc(l.label)}</span>
+           <span class="lang-tag">${esc(l.tag)}</span>
+         </button>`
+      ).join("");
+      $("introLangList").querySelectorAll("[data-intro-lang]").forEach((btn) => {
+        btn.onclick = () => {
+          state.lang = btn.getAttribute("data-intro-lang");
+          savePrefs();
+          refreshGreetingBubble();
+          applyChrome();
+          renderNgos();
+          showScreen("INTRO_NAME");
+        };
+      });
+
+      // First-run Step 2: Optional name
+      $("introStep2Label").textContent = s.step2;
+      $("introPickNameTitle").textContent = s.pickName;
+      $("introNameInput").placeholder = s.nameHint;
+      $("introNameAriaLabel").textContent = s.nameHint;
+      $("introPrivacyNote").textContent = s.privacyDeviceOnly;
+      $("introUseNameBtn").textContent = s.useName;
+      $("introSkipNameBtn").textContent = s.skip;
+      $("introBackLangBtn").textContent = s.changeLang;
+
+      // Returning launch screen
+      $("returningTitle").textContent = s.welcomeBackTitle;
+      const whoQ = state.userName ? s.continueAsQ.replace("{name}", state.userName) : s.continueAnonQ;
+      const langQ = s.continueLangQ.replace("{lang}", lm.label);
+      $("returningQuestions").textContent = `${whoQ}\n${langQ}`;
+      $("rememberedNameLabel").textContent = s.rememberedNameLabel;
+      $("rememberedNameVal").textContent = state.userName || s.anonymousLabel;
+      $("rememberedLangLabel").textContent = s.rememberedLangLabel;
+      $("rememberedLangVal").textContent = lm.label;
+      $("returningContinueBtn").textContent = state.userName
+        ? s.continueNamedBtn.replace("{name}", state.userName).replace("{lang}", lm.label)
+        : s.continueAnonBtn.replace("{lang}", lm.label);
+      $("returningChangeNameBtn").textContent = s.switchNameBtn;
+      $("returningChangeLangBtn").textContent = s.changeLangBtn;
+
+      // Chat top bar & composer
+      $("activeLangPillText").textContent = lm.label;
+      $("activeLangPill").setAttribute("aria-label", s.langPillAria.replace("{lang}", lm.label));
+      $("newChatBtn").textContent = `✚ ${s.newChat}`;
+      $("chatInput").placeholder = s.inputHint;
+      $("composerLabel").textContent = s.composerLabel;
+      $("attachBtn").setAttribute("aria-label", s.attachAria);
+      $("attachBtn").title = s.attachAria;
+      $("micBtn").setAttribute("aria-label", s.micAria);
+      $("micBtn").title = s.micAria;
+      $("sendBtn").setAttribute("aria-label", s.sendAria);
+      $("sendBtn").title = s.sendAria;
+      $("attRemoveBtn").setAttribute("aria-label", s.removeAttAria);
+      $("attachOfflineNote").textContent = s.attachOffline;
 
       const off = isOffline();
       const hard = replyCount() >= HARD_LIMIT;
@@ -1133,72 +1685,85 @@
       $("micBtn").disabled = state.sending || hard;
       $("chatInput").disabled = hard;
       $("sendBtn").disabled = state.sending || hard;
-      $("clearChatBtn").hidden = !(state.messages.length > 0 || state.step === "DONE");
 
       $("softLimitBar").hidden = !(replyCount() >= SOFT_LIMIT && !hard && !state.softDismissed);
       $("softLimitText").textContent = s.softLimit;
+      $("softStartFreshBtn").textContent = s.startFresh;
+      $("softKeepGoingBtn").textContent = s.keepGoing;
       $("hardLimitBar").hidden = !hard;
       $("hardLimitTitle").textContent = `${s.hardTitle} (${replyCount()})`;
       $("hardLimitBody").textContent = s.hardBody;
+      $("hardStartFreshBtn").textContent = s.startFresh;
+      $("copyLastBtn").textContent = s.copyLast;
 
-      document.body.classList.toggle("hc", state.highContrast);
-      document.body.classList.toggle("wide-mode", state.wide);
-      document.documentElement.style.setProperty("--scale", String(state.scale));
-      $("scaleLabel").textContent = `Text size: ${state.scale.toFixed(1)}x`;
-      $("wideToggle").checked = state.wide;
-      $("hcToggle").checked = state.highContrast;
-      $("offlineToggle").checked = state.offlineOnly;
-      $("toggleWideBtn").textContent = state.wide ? "Switch to Phone View" : "Switch to Wide View";
+      // Bottom nav
+      $("navChat").textContent = s.tabs[0];
+      $("navAbout").textContent = s.tabs[1];
+      $("navNgos").textContent = s.tabs[2];
+      $("navSettings").textContent = s.tabs[3];
 
-      // Language chips
-      $("chatLangChips").innerHTML = LANGS.map((l) =>
-        `<button type="button" class="chip ${l.code === state.lang ? "selected" : ""}" data-lang="${l.code}">${esc(l.short)}</button>`
-      ).join("");
+      // About tab
+      $("aboutCollabTitle").textContent = s.aboutCollabTitle;
+      $("aboutCreatorTitle").textContent = s.aboutCreatorTitle;
+      $("aboutCreatorRole").textContent = s.aboutCreatorRole;
+      $("aboutCreatorMission").textContent = s.aboutCreatorMission;
+      $("aboutGithubBtn").textContent = s.aboutGithubBtn;
+      $("aboutDonateBtn").textContent = s.aboutDonateBtn;
+      $("aboutEmailBtn").textContent = s.aboutEmailBtn;
+      $("aboutAppTitle").textContent = s.aboutAppTitle;
+      $("aboutAppBody").textContent = s.aboutAppBody;
+      $("aboutPrivacyLabel").textContent = s.aboutPrivacyLabel;
+      $("aboutPrivacyBody").textContent = s.aboutPrivacyBody;
+      $("aboutHelpline").textContent = s.helpline;
+      $("aboutNotLegal").textContent = s.notLegal;
+      $("aboutPhotoCredit").textContent = s.aboutPhotoCredit;
+
+      // Help & NGOs tab
+      $("ngoSearch").placeholder = s.ngoSearchHint;
+      $("ngoSearchAria").textContent = s.ngoSearchHint;
+      $("ngoTransBanner").textContent = s.ngoTransBanner;
+      $("ngoTransBanner").hidden = state.lang === "en";
+
+      // Settings tab
+      $("settingsTitle").textContent = s.settingsTitle;
+      $("settingsPreferredLangLabel").textContent = s.preferredLang;
+      $("settingsLangNote").textContent = s.langLawNote;
+      $("hcLabel").textContent = s.highContrast;
+      $("scaleLabel").textContent = s.textSize.replace("{x}", state.scale.toFixed(1));
+      $("offlineToggleLabel").textContent = s.offlineOnly;
+      $("wideToggleLabel").textContent = s.wideView;
+      $("testConnBtn").textContent = s.testConn;
+      $("replayIntroBtn").textContent = s.replayIntroBtn;
+      applyHealthText();
+
+      // Settings language buttons
       $("settingsLangChips").innerHTML = LANGS.map((l) =>
-        `<button type="button" class="chip ${l.code === state.lang ? "selected" : ""}" data-lang="${l.code}">${esc(l.label)}</button>`
+        `<button type="button" class="chip ${l.code === state.lang ? "selected" : ""}" data-settings-lang="${l.code}">${esc(l.label)}</button>`
       ).join("");
-      document.querySelectorAll("[data-lang]").forEach((btn) => {
+      $("settingsLangChips").querySelectorAll("[data-settings-lang]").forEach((btn) => {
         btn.onclick = () => {
-          state.lang = btn.getAttribute("data-lang");
+          state.lang = btn.getAttribute("data-settings-lang");
+          savePrefs();
+          refreshGreetingBubble();
           applyChrome();
+          renderNgos();
           renderChat();
         };
       });
+
+      // Visual modes
+      document.body.classList.toggle("hc", state.highContrast);
+      document.body.classList.toggle("wide-mode", state.wide);
+      document.documentElement.style.setProperty("--scale", String(state.scale));
+      $("wideToggle").checked = state.wide;
+      $("hcToggle").checked = state.highContrast;
+      $("offlineToggle").checked = state.offlineOnly;
     }
 
     function renderChat() {
       const s = t();
       const box = $("chatScroll");
       let html = "";
-
-      if (state.messages.length === 0 && state.step !== "DONE") {
-        if (state.step === "PICK_LANGUAGE") {
-          html += roboBubble(`
-            <div class="collab-badge">
-              <img src="/static/img/jjmb_logo.png" alt="JJMB Data Science Hub logo">
-              <img src="/static/img/impact_mosaic_logo.png" alt="Impact Mosaic disability unity emblem">
-              <span>${esc(s.collab)}</span>
-            </div>
-            <p class="step-label">${esc(s.step1)}</p>
-            <p class="q-title">${esc(s.pickLang)}</p>
-            <p class="muted">${esc(s.pickLangSub)}</p>
-            <div class="btn-grid">
-              ${LANGS.map((l) => `<button type="button" class="btn" data-onb-lang="${l.code}">${esc(l.label)}</button>`).join("")}
-            </div>
-          `, true);
-        } else {
-          html += roboBubble(`
-            <p class="q-title">${esc(s.pickName)}</p>
-            <input id="nameInput" class="text-field" maxlength="32" placeholder="${esc(s.nameHint)}" aria-label="${esc(s.nameHint)}">
-            <p class="muted">${esc(s.privacy)}</p>
-            <div class="btn-grid">
-              <button type="button" class="btn" id="useNameBtn">${esc(s.useName)}</button>
-              <button type="button" class="btn outline" id="skipNameBtn">${esc(s.skip)}</button>
-            </div>
-            <button type="button" class="btn sm outline" id="backLangBtn" style="align-self:flex-start">${esc(s.changeLang)}</button>
-          `, true);
-        }
-      }
 
       state.messages.forEach((m, idx) => {
         if (m.isUser) {
@@ -1207,12 +1772,17 @@
         }
         const r = m.response;
         if (!r) {
-          html += roboBubble(`<div class="answer-body">${fmtBold(m.text)}</div>`, true);
+          const ctaHtml = m.isGreeting
+            ? `<div class="btn-grid">
+                 <button type="button" class="btn sm outline" data-open-ngos="1">🤝 ${esc(s.openNgosCta)}</button>
+               </div>`
+            : "";
+          html += roboBubble(`<div class="answer-body">${fmtBold(m.text)}</div>${ctaHtml}`, true);
           return;
         }
 
         const traceHtml = (r.agent_trace || []).length
-          ? `<div class="badges">${r.offline ? `<span class="badge">Offline search (limited)</span>` : ""}${r.agent_trace.map((x) => `<span class="badge">${esc(x.agent)}: ${esc(x.status)}</span>`).join("")}</div>`
+          ? `<div class="badges">${r.offline ? `<span class="badge">${esc(s.offlineBadge)}</span>` : ""}${r.agent_trace.map((x) => `<span class="badge">${esc(agentLabel(x.agent))}: ${esc(x.status)}</span>`).join("")}</div>`
           : "";
         const trNote = r.translation_notice ? `<div class="info-pill">${esc(r.translation_notice)}</div>` : "";
         const warn = r.cite_warning ? `<div class="warn-pill">${esc(r.cite_warning)}</div>` : "";
@@ -1221,9 +1791,12 @@
         const body = r.answer ? `<div class="answer-body">${fmtBold(r.answer)}</div>` : "";
         const notes = (r.status_notes || []).map((n) => `<div class="info-pill">${esc(n)}</div>`).join("");
         const exList = r.excerpts || [];
+        const lawNote = (exList.length && state.lang !== "en")
+          ? `<p class="muted">${esc(s.lawEnglishNote)}</p>` : "";
         const exHtml = exList.length
           ? `<details ${!r.answer ? "open" : ""}>
-               <summary style="cursor:pointer;font-weight:700;font-size:0.82rem;color:var(--primary)">Cited law excerpts (${exList.length})</summary>
+               <summary style="cursor:pointer;font-weight:700;font-size:0.82rem;color:var(--primary)">${esc(s.citedExcerpts.replace("{n}", String(exList.length)))}</summary>
+               ${lawNote}
                <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
                  ${exList.map((e) => `<div class="excerpt-card"><span class="excerpt-tag">${esc(e.tag)} • ${esc(e.retrieval_source || "")}</span>${esc(e.text)}</div>`).join("")}
                </div>
@@ -1238,7 +1811,7 @@
                ${news.map((n) => `<a class="news-link" href="${esc(n.url)}" target="_blank" rel="noopener">[Web ${esc(n.index)}] ${esc(n.title)} (${esc(n.source)}, ${esc(n.published)})</a>`).join("")}
              </div>` : "";
 
-        const inlineNgos = (r.ngos || []).length > 1 || r.route === "ngo"
+        const inlineNgos = ((r.ngos || []).length > 1 || r.route === "ngo")
           ? (r.ngos || []).slice(0, 4).map(renderNgoCard).join("") : "";
 
         html += roboBubble(`
@@ -1249,7 +1822,7 @@
           ${body}
           ${notes}
           <div class="btn-grid">
-            <button type="button" class="btn sm outline" data-speak="${idx}">🔊 Read aloud</button>
+            <button type="button" class="btn sm outline" data-speak="${idx}">🔊 ${esc(s.readAloud)}</button>
           </div>
           ${exHtml}
           ${newsHtml}
@@ -1258,74 +1831,63 @@
       });
 
       if (state.sending) {
-        html += roboBubble(`<div class="muted">${isOffline() ? "Robolexi is searching saved laws offline…" : "Robolexi is checking laws & citations…"}</div>`, true);
+        html += roboBubble(`<div class="muted">${esc(isOffline() ? s.thinkingOffline : s.thinkingOnline)}</div>`, true);
       }
 
       box.innerHTML = html;
-      box.scrollTop = state.messages.length > 0 ? box.scrollHeight : 0;
+      box.scrollTop = state.messages.length > 1 ? box.scrollHeight : 0;
 
-      box.querySelectorAll("[data-onb-lang]").forEach((btn) => {
-        btn.onclick = () => {
-          state.lang = btn.getAttribute("data-onb-lang");
-          state.step = "PICK_NAME";
-          applyChrome();
-          renderChat();
-        };
+      box.querySelectorAll("[data-open-ngos]").forEach((btn) => {
+        btn.onclick = () => switchTab("ngos");
       });
-      const useBtn = $("useNameBtn");
-      if (useBtn) {
-        useBtn.onclick = () => completeOnboarding($("nameInput").value);
-        $("skipNameBtn").onclick = () => completeOnboarding("");
-        $("backLangBtn").onclick = () => { state.step = "PICK_LANGUAGE"; renderChat(); };
-      }
       box.querySelectorAll("[data-speak]").forEach((btn) => {
         btn.onclick = () => speakMessage(Number(btn.getAttribute("data-speak")));
       });
     }
 
-    function completeOnboarding(rawName) {
-      const cleaned = String(rawName || "").trim().replace(/\s+/g, " ").slice(0, 32);
-      const safe = cleaned && cleaned.split(" ").length <= 3 && /^[\p{L}\s'\u2019-]+$/u.test(cleaned) ? cleaned : "";
-      state.userName = safe;
-      state.step = "DONE";
-      const s = t();
-      const greet = safe ? s.readyNamed.replace("{name}", safe) : s.readyAnon;
-      state.messages.push({ isUser: false, text: greet, response: null });
-      applyChrome();
-      renderChat();
-    }
-
     function renderNgoCard(n) {
-      const tel = String(n.phone || "").replace(/[^0-9+]/g, "");
-      const callHtml = tel ? `<a class="btn sm" href="tel:${esc(tel)}">📞 Call</a>` : "";
+      const s = t();
+      const loc = ngoLocalized(n);
+      const tel = String(n.phone || "").split(/[;/]/)[0].replace(/\(0\)/g, "").replace(/[^0-9+]/g, "");
+      const callHtml = tel ? `<a class="btn sm" href="tel:${esc(tel)}">📞 ${esc(s.call)}</a>` : "";
       return `
         <div class="card ${n.is_helpline ? "helpline-card" : ""}" style="padding:10px;gap:4px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
             <div style="min-width:0">
               <strong style="font-size:0.86rem">${esc(n.name)}</strong>
-              <div class="muted">${esc([n.location, n.disability_focus].filter(Boolean).join(" • "))}</div>
+              <div class="muted">${esc([loc.location, loc.disability_focus].filter(Boolean).join(" • "))}</div>
             </div>
             ${callHtml}
           </div>
-          ${n.phone ? `<div style="font-size:0.78rem;font-weight:600">Phone: ${esc(n.phone)}</div>` : ""}
-          ${n.description ? `<div class="muted">${esc(n.description)}</div>` : ""}
-          ${n.website ? `<a href="${esc(n.website)}" target="_blank" rel="noopener" style="font-size:0.74rem;color:var(--primary)">${esc(n.website)}</a>` : ""}
+          ${n.phone ? `<div style="font-size:0.78rem;font-weight:600">${esc(s.phoneLabel)} ${esc(n.phone)}</div>` : ""}
+          ${loc.description ? `<div class="muted">${esc(loc.description)}</div>` : ""}
+          ${n.email ? `<div class="muted">${esc(s.emailLabel)} <a href="mailto:${esc(n.email)}" style="color:var(--primary)">${esc(n.email)}</a></div>` : ""}
+          ${n.website ? `<div class="muted">${esc(s.websiteLabel)} <a href="${esc(n.website)}" target="_blank" rel="noopener" style="color:var(--primary)">${esc(n.website)}</a></div>` : ""}
         </div>`;
     }
 
     function renderNgos() {
+      const s = t();
       const q = ($("ngoSearch").value || "").trim().toLowerCase();
       const all = state.bundle.ngos || [];
       const helpline = all.filter((n) => n.is_helpline);
-      const rest = all.filter((n) => !n.is_helpline).filter((n) =>
-        !q || `${n.name} ${n.location} ${n.disability_focus} ${n.description}`.toLowerCase().includes(q)
-      );
+      const rest = all.filter((n) => !n.is_helpline).filter((n) => {
+        if (!q) return true;
+        const loc = ngoLocalized(n);
+        const hay = `${n.name} ${n.location} ${n.disability_focus} ${n.description} ${loc.location} ${loc.disability_focus} ${loc.description}`.toLowerCase();
+        return hay.includes(q);
+      });
       const shown = helpline.concat(rest);
-      $("ngoCount").textContent = `${shown.length} organisation(s) (DRAC helpline pinned first)`;
-      $("ngoList").innerHTML = shown.map(renderNgoCard).join("");
+      $("ngoCount").textContent = s.ngoCount.replace("{n}", String(shown.length));
+      if (rest.length === 0 && q) {
+        $("ngoList").innerHTML = helpline.map(renderNgoCard).join("") + `<div class="info-pill">${esc(s.ngoNoMatches)}</div>`;
+      } else {
+        $("ngoList").innerHTML = shown.map(renderNgoCard).join("");
+      }
     }
 
     function offlineSearchLocal(query) {
+      const s = t();
       const stop = new Set(["the","and","for","with","that","this","from","are","was","were","have","has","can","could","what","when","where","who","how","why","about","because","your","they","them"]);
       const tokens = [...new Set((query.toLowerCase().match(/[a-z0-9]{2,}/g) || []).filter((w) => !stop.has(w)))];
       const chunks = state.bundle.chunks || [];
@@ -1350,12 +1912,12 @@
       return {
         route: helpIntent ? "both" : "legal",
         offline: true,
-        answer: top.length === 0 ? state.bundle.refusal_message : null,
-        translation_notice: state.lang !== "en" ? "Offline mode: AI translation needs internet. Showing exact saved English law excerpts." : null,
+        answer: top.length === 0 ? s.noReplyOffline : null,
+        translation_notice: state.lang !== "en" ? s.offlineTransNote : null,
         excerpts: top,
         status_notes: notes,
         ngos,
-        agent_trace: [{ agent: "Browser Offline Search", status: "offline", detail: `${top.length} excerpt(s)` }]
+        agent_trace: [{ agent: "Browser Offline Search", status: "offline", detail: s.offlineSearchDetail.replace("{n}", String(top.length)) }]
       };
     }
 
@@ -1372,12 +1934,28 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const h = await res.json();
         state.mode = h.status === "ok" ? "online" : "offline-err";
-        $("healthDetails").textContent = `Connected (${h.corpus_version}, ${h.corpus_chunks} chunks, FAISS: ${h.faiss_ready ? h.faiss_chunks + " ready" : "off"}, model: ${h.model})`;
-      } catch (err) {
+        state.lastHealthChunks = h.corpus_chunks || 0;
+      } catch (_) {
         state.mode = "offline-err";
-        $("healthDetails").textContent = "Server unreachable — using saved offline bundle.";
       }
       applyChrome();
+    }
+
+    async function loadI18n() {
+      try {
+        const res = await fetch("/static/i18n.json", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ui && data.ui.en) {
+            i18nBundle = data;
+            try { localStorage.setItem(I18N_CACHE_KEY, JSON.stringify(data)); } catch (_) {}
+            refreshGreetingBubble();
+            applyChrome();
+            renderNgos();
+            if (state.screen === "MAIN") renderChat();
+          }
+        }
+      } catch (_) {}
     }
 
     async function loadOfflineBundle() {
@@ -1391,13 +1969,13 @@
     }
 
     async function sendChat(text) {
+      const s = t();
       if (replyCount() >= HARD_LIMIT) return;
       const msg = String(text || "").trim();
       const file = state.pendingFile;
       if (!msg && !file) return;
 
-      if (state.step !== "DONE") state.step = "DONE";
-      state.messages.push({ isUser: true, text: msg || "(Attachment)", attName: file ? file.name : null });
+      state.messages.push({ isUser: true, text: msg || s.attPlaceholder, attName: file ? file.name : null });
       $("chatInput").value = "";
       state.pendingFile = null;
       $("attChip").hidden = true;
@@ -1454,6 +2032,15 @@
       renderChat();
     }
 
+    function pickVoice(targetBcp47) {
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const prefix = targetBcp47.split("-")[0].toLowerCase();
+      return voices.find((v) => v.lang.toLowerCase() === targetBcp47.toLowerCase())
+        || voices.find((v) => v.lang.toLowerCase().startsWith(prefix + "-"))
+        || voices.find((v) => v.lang.toLowerCase() === "en-ng")
+        || null;
+    }
+
     function speakMessage(idx) {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
@@ -1461,53 +2048,83 @@
       if (!m) return;
       const raw = (m.response && m.response.answer) || m.text || ((m.response && m.response.excerpts && m.response.excerpts[0]) ? m.response.excerpts[0].text : "");
       const clean = String(raw).replace(/₦\s?([0-9,]+)/g, "$1 naira").replace(/N\s?([0-9]{1,3}(?:,[0-9]{3})+)/g, "$1 naira").replace(/\*\*/g, "");
+      const target = langMeta(state.lang).bcp47;
       const u = new SpeechSynthesisUtterance(clean);
-      u.lang = "en-NG";
+      const voice = pickVoice(target);
+      u.lang = voice ? voice.lang : "en-NG";
+      if (voice) u.voice = voice;
       window.speechSynthesis.speak(u);
     }
 
-    function resetChat() {
+    function startNewChat() {
       const old = state.threadId;
-      state.messages = [];
-      state.userName = "";
+      state.messages = [{ isUser: false, isGreeting: true, text: makeGreetingText(), response: null }];
       state.pendingFile = null;
       state.softDismissed = false;
-      state.step = "PICK_LANGUAGE";
       state.threadId = "web-" + Math.random().toString(36).slice(2, 10);
       $("attChip").hidden = true;
       fetch(`/reset/${encodeURIComponent(old)}`, { method: "POST" }).catch(() => {});
+      switchTab("chat");
       applyChrome();
       renderChat();
     }
 
-    // Wire events
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.onclick = () => {
-        const tab = btn.getAttribute("data-tab");
-        state.tab = tab;
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${tab}`));
-      };
-    });
-    $("chatForm").onsubmit = (e) => { e.preventDefault(); sendChat($("chatInput").value); };
-    $("chatInput").onkeydown = (e) => {
-      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat($("chatInput").value); }
+    // Wire startup & splash events
+    $("splashContinueBtn").onclick = (e) => { e.stopPropagation(); advanceFromSplash(); };
+    $("splashScreen").onclick = advanceFromSplash;
+    $("splashScreen").onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); advanceFromSplash(); }
     };
-    $("clearChatBtn").onclick = resetChat;
-    $("settingsNewChatBtn").onclick = resetChat;
-    $("softStartFreshBtn").onclick = resetChat;
-    $("hardStartFreshBtn").onclick = resetChat;
+    $("introUseNameBtn").onclick = () => {
+      state.userName = cleanName($("introNameInput").value);
+      state.messages = [];
+      enterMainWithGreeting();
+    };
+    $("introNameInput").onkeydown = (e) => {
+      if (e.key === "Enter") { e.preventDefault(); $("introUseNameBtn").click(); }
+    };
+    $("introSkipNameBtn").onclick = () => {
+      state.userName = "";
+      state.messages = [];
+      enterMainWithGreeting();
+    };
+    $("introBackLangBtn").onclick = () => showScreen("INTRO_LANG");
+
+    $("returningContinueBtn").onclick = () => {
+      state.messages = [];
+      enterMainWithGreeting();
+    };
+    $("returningChangeNameBtn").onclick = () => showScreen("INTRO_NAME");
+    $("returningChangeLangBtn").onclick = () => showScreen("INTRO_LANG");
+
+    // Wire main app events
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.onclick = () => switchTab(btn.getAttribute("data-tab"));
+    });
+    $("activeLangPill").onclick = () => switchTab("settings", true);
+    $("newChatBtn").onclick = startNewChat;
+    $("softStartFreshBtn").onclick = startNewChat;
+    $("hardStartFreshBtn").onclick = startNewChat;
     $("softKeepGoingBtn").onclick = () => { state.softDismissed = true; applyChrome(); };
     $("copyLastBtn").onclick = () => {
       const last = [...state.messages].reverse().find((m) => !m.isUser);
       const txt = last ? ((last.response && last.response.answer) || last.text) : "";
-      if (txt && navigator.clipboard) navigator.clipboard.writeText(txt);
+      if (txt && navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(() => {
+          $("copyLastBtn").textContent = t().copied;
+          setTimeout(() => { $("copyLastBtn").textContent = t().copyLast; }, 1400);
+        }).catch(() => {});
+      }
+    };
+    $("chatForm").onsubmit = (e) => { e.preventDefault(); sendChat($("chatInput").value); };
+    $("chatInput").onkeydown = (e) => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat($("chatInput").value); }
     };
     $("attachBtn").onclick = () => $("fileInput").click();
     $("fileInput").onchange = (e) => {
       const f = e.target.files[0];
       if (!f) return;
-      if (f.size > 10 * 1024 * 1024) { alert("File must be 10 MB or smaller."); return; }
+      if (f.size > 10 * 1024 * 1024) { alert(t().fileTooBig); return; }
       state.pendingFile = f;
       $("attChipText").textContent = `${f.name} (${Math.round(f.size / 1024)} KB)`;
       $("attChip").hidden = false;
@@ -1515,9 +2132,9 @@
     $("attRemoveBtn").onclick = () => { state.pendingFile = null; $("fileInput").value = ""; $("attChip").hidden = true; };
     $("micBtn").onclick = () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { alert("Voice input is not supported in this browser."); return; }
+      if (!SR) { alert(t().voiceUnsupported); return; }
       const rec = new SR();
-      rec.lang = "en-NG";
+      rec.lang = langMeta(state.lang).bcp47;
       rec.onresult = (ev) => {
         const spoken = ev.results[0][0].transcript;
         $("chatInput").value = ($("chatInput").value + " " + spoken).trim();
@@ -1536,12 +2153,15 @@
     $("toggleWideBtn").onclick = () => { state.wide = !state.wide; applyChrome(); };
     $("retryBtn").onclick = checkHealth;
     $("testConnBtn").onclick = checkHealth;
+    $("replayIntroBtn").onclick = () => showScreen(state.onboarded ? "RETURNING" : "INTRO_LANG");
 
+    // Boot
     applyChrome();
-    renderChat();
     renderNgos();
+    loadI18n();
     loadOfflineBundle();
     checkHealth();
+    state.splashTimer = setTimeout(advanceFromSplash, SPLASH_MS);
   })();
   </script>
 </body>

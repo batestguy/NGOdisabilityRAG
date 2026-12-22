@@ -56,6 +56,105 @@ TRANSLATION_NOTICE = (
     "Read the official English law excerpts below."
 )
 
+TRANSLATION_NOTICES: dict[str, str] = {
+    "en": TRANSLATION_NOTICE,
+    "pcm": (
+        "Na AI translate dis answer (native-speaking lawyer never check am yet). "
+        "Read the exact English law excerpts below."
+    ),
+    "ha": (
+        "AI ne ya fassara wannan amsa (lauya mai magana da Hausa bai duba ta ba tukuna). "
+        "Karanta ainihin ɓangarorin doka na Turanci a ƙasa."
+    ),
+    "ig": (
+        "Ọ bụ AI sụgharịrị azịza a (ọkaiwu na-asụ Igbo elebabeghị ya anya). "
+        "Gụọ ederede iwu Bekee gọọmentị dị n'okpuru."
+    ),
+    "yo": (
+        "AI ló túmọ̀ ìdáhùn yìí (agbẹjọ́rò tó ń sọ Yorùbá kò tíì yẹ̀ ẹ́ wò). "
+        "Ka àyọkà òfin Gẹ̀ẹ́sì gangan ní ìsàlẹ̀."
+    ),
+}
+
+CLARIFY_QUESTIONS: dict[str, str] = {
+    "en": tools.router.CLARIFY_QUESTION,
+    "pcm": (
+        "I never sure whether you wan ask about your rights under Nigerian law "
+        "or you wan find help groups near you. Abeg tell me which one you need — "
+        "or call DRAC Toll-Free 08000-3000-100."
+    ),
+    "ha": (
+        "Ban tabbata ko kana tambaya game da haƙƙinka a dokar Najeriya ne ko kana neman "
+        "ƙungiyoyin tallafi kusa da kai ba. Don Allah faɗa min wanne kake buƙata — "
+        "ko kira DRAC Toll-Free 08000-3000-100."
+    ),
+    "ig": (
+        "Ejighị m n'aka ma ị na-ajụ maka ikike gị n'iwu Naịjirịa ma ọ bụ ma ị na-achọ "
+        "otu enyemaka dị gị nso. Biko gwa m nke ị chọrọ — ma ọ bụ kpọọ "
+        "DRAC Toll-Free 08000-3000-100."
+    ),
+    "yo": (
+        "Kò dá mi lójú bóyá o ń béèrè nípa ẹ̀tọ́ rẹ lábẹ́ òfin Nàìjíríà tàbí o ń wá "
+        "àjọ ìrànlọ́wọ́ nítòsí rẹ. Jọ̀wọ́ sọ èyí tí o nílò fún mi — tàbí pè "
+        "DRAC Toll-Free 08000-3000-100."
+    ),
+}
+
+REFUSAL_MESSAGES: dict[str, str] = {
+    "en": tools.rag.REFUSAL_MESSAGE,
+    "pcm": (
+        "I no see answer for this inside the Nigerian disability law documents wey we get "
+        "(Disability Act 2018, 1999 Constitution, Accessibility Regulations 2023). "
+        "Abeg call DRAC Toll-Free 08000-3000-100 or talk to lawyer for proper advice."
+    ),
+    "ha": (
+        "Ban sami amsar wannan a cikin takardun dokokin haƙƙin nakasassu na Najeriya da ke gare mu ba "
+        "(Disability Act 2018, Kundin Tsarin Mulki 1999, Accessibility Regulations 2023). "
+        "Don Allah kira DRAC Toll-Free 08000-3000-100 ko tuntuɓi lauya."
+    ),
+    "ig": (
+        "Ahụghị m azịza ya n'akwụkwọ iwu ikike ndị nwere nkwarụ nke Naịjirịa anyị nwere "
+        "(Disability Act 2018, Iwu 1999, Accessibility Regulations 2023). "
+        "Biko kpọọ DRAC Toll-Free 08000-3000-100 ma ọ bụ kpọtụrụ ọkaiwu."
+    ),
+    "yo": (
+        "N kò rí ìdáhùn sí èyí nínú àwọn ìwé òfin ẹ̀tọ́ alábàákùsọ̀ Nàìjíríà tí a ní "
+        "(Disability Act 2018, Òfin 1999, Accessibility Regulations 2023). "
+        "Jọ̀wọ́ pè DRAC Toll-Free 08000-3000-100 tàbí kàn sí agbẹjọ́rò."
+    ),
+}
+
+CITE_WARNINGS: dict[str, str] = {
+    "en": (
+        "AI wording was hidden because a legal reference could not be verified "
+        "against the retrieved law text. Please read the verified excerpts below."
+    ),
+    "pcm": (
+        "We hide the AI wording because one law reference no match the law text wey we pull out. "
+        "Abeg read the verified law excerpts below."
+    ),
+    "ha": (
+        "An ɓoye bayanin AI saboda ba a iya tabbatar da wani ambaton doka da ainihin rubutun dokar ba. "
+        "Don Allah karanta ɓangarorin doka da aka tabbatar a ƙasa."
+    ),
+    "ig": (
+        "E zoro okwu AI maka na enweghị ike ịkwado otu ntụaka iwu na ederede iwu ahụ. "
+        "Biko gụọ akụkụ iwu a kwadoro dị n'okpuru."
+    ),
+    "yo": (
+        "A fi ọ̀rọ̀ AI pamọ́ nítorí a kò lè fìdí ìtọ́kasí òfin kan múlẹ̀ pẹ̀lú òfin gangan. "
+        "Jọ̀wọ́ ka àwọn àyọkà òfin tí a fìdí rẹ̀ múlẹ̀ ní ìsàlẹ̀."
+    ),
+}
+
+CASE_NEWS_NOTICES: dict[str, str] = {
+    "en": case_news.CASE_NEWS_NOTICE,
+    "pcm": "Live web news gist (never verified — na only for awareness, no be official Nigerian law).",
+    "ha": "Labaran yanar gizo na yanzu (ba a tabbatar ba — don sani ne kawai, ba dokar Najeriya ta hukuma ba).",
+    "ig": "Akụkọ weebụ dị ugbu a (akwadoghị — naanị maka ịmara ihe na-eme, ọ bụghị iwu gọọmentị Naịjirịa).",
+    "yo": "Ìròyìn orí ayélujára lọ́wọ́lọ́wọ́ (a kò tíì fìdí rẹ̀ múlẹ̀ — fún ìmọ̀ nìkan, kì í ṣe òfin Nàìjíríà).",
+}
+
 LOCALIZED_GREETINGS: dict[str, str] = {
     "en": (
         "Hello! I'm Robolexi, your AI guide for Nigerian disability-rights law "
@@ -607,7 +706,7 @@ def build_graph(
                 "refused": False,
                 "cite_check": [],
                 "cite_warning": None,
-                "translation_notice": TRANSLATION_NOTICE if language not in ("en", "auto") else None,
+                "translation_notice": TRANSLATION_NOTICES.get(language, TRANSLATION_NOTICE) if language not in ("en", "auto") else None,
                 "cite_feedback": "",
                 "agent_trace": _trace(state, "Safety & Citation Verifier", "ok", "greeting verified"),
             }
@@ -615,11 +714,11 @@ def build_graph(
         if route == "clarify":
             return {
                 "ngo_records": ngo_records,
-                "verified_answer": tools.router.CLARIFY_QUESTION,
+                "verified_answer": CLARIFY_QUESTIONS.get(language, tools.router.CLARIFY_QUESTION),
                 "refused": False,
                 "cite_check": [],
                 "cite_warning": None,
-                "translation_notice": None,
+                "translation_notice": TRANSLATION_NOTICES.get(language, TRANSLATION_NOTICE) if language not in ("en", "auto") else None,
                 "cite_feedback": "",
                 "agent_trace": _trace(state, "Safety & Citation Verifier", "ok", "clarification prompt issued"),
             }
@@ -645,20 +744,24 @@ def build_graph(
                 "refused": False,
                 "cite_check": [],
                 "cite_warning": None,
-                "translation_notice": TRANSLATION_NOTICE if language not in ("en", "auto") else None,
+                "translation_notice": TRANSLATION_NOTICES.get(language, TRANSLATION_NOTICE) if language not in ("en", "auto") else None,
                 "cite_feedback": "",
                 "agent_trace": _trace(state, "Safety & Citation Verifier", "ok", "helpline-first order confirmed"),
             }
 
         # Legal / Both route checks
+        localized_news_notice = CASE_NEWS_NOTICES.get(language, case_news.CASE_NEWS_NOTICE) if news_items else None
+        if news_summary and news_notice == case_news.CASE_NEWS_NOTICE:
+            news_notice = localized_news_notice
+
         if state.get("refused"):
             return {
                 "ngo_records": ngo_records,
-                "verified_answer": tools.rag.REFUSAL_MESSAGE,
+                "verified_answer": REFUSAL_MESSAGES.get(language, tools.rag.REFUSAL_MESSAGE),
                 "refused": True,
                 "cite_check": [],
                 "cite_warning": None,
-                "translation_notice": None,
+                "translation_notice": TRANSLATION_NOTICES.get(language, TRANSLATION_NOTICE) if language not in ("en", "auto") else None,
                 "case_news_summary": news_summary,
                 "case_news_notice": news_notice if news_items else None,
                 "case_news_items": news_items,
@@ -687,11 +790,11 @@ def build_graph(
         if tools.rag.NO_ANSWER_SENTENCE in draft:
             return {
                 "ngo_records": ngo_records,
-                "verified_answer": tools.rag.REFUSAL_MESSAGE,
+                "verified_answer": REFUSAL_MESSAGES.get(language, tools.rag.REFUSAL_MESSAGE),
                 "refused": True,
                 "cite_check": [],
                 "cite_warning": None,
-                "translation_notice": None,
+                "translation_notice": TRANSLATION_NOTICES.get(language, TRANSLATION_NOTICE) if language not in ("en", "auto") else None,
                 "cite_feedback": "",
                 "agent_trace": _trace(
                     state,
@@ -725,10 +828,7 @@ def build_graph(
                     ),
                 }
             # Fail closed: never show unverified AI legal prose
-            warning = (
-                "AI wording was hidden because a legal reference could not be verified "
-                "against the retrieved law text. Please read the verified excerpts below."
-            )
+            warning = CITE_WARNINGS.get(language, CITE_WARNINGS["en"])
             return {
                 "ngo_records": ngo_records,
                 "verified_answer": None,
@@ -751,7 +851,7 @@ def build_graph(
             "refused": False,
             "cite_check": checks,
             "cite_warning": None,
-            "translation_notice": TRANSLATION_NOTICE if language != "en" else None,
+            "translation_notice": TRANSLATION_NOTICES.get(language, TRANSLATION_NOTICE) if language != "en" else None,
             "case_news_summary": news_summary,
             "case_news_notice": news_notice if news_items else None,
             "case_news_items": news_items,

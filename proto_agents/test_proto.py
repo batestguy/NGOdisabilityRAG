@@ -310,11 +310,15 @@ def main() -> None:
     check(
         "html-phone-mode-ui",
         r_ui.status_code == 200
-        and all(tok in r_ui.text for tok in ("Robolexi", "JJMB", "Impact Mosaic", "Jerry Zachary Bannister", "08000-3000-100")),
+        and all(tok in r_ui.text for tok in ("Robolexi", "JJMB", "Impact Mosaic", "Jerry Zachary Bannister", "08000-3000-100"))
+        and all(tok in r_ui.text for tok in ("splashScreen", "introLangScreen", "introNameScreen", "returningScreen", "activeLangPill", "newChatBtn"))
+        and "settingsNewChatBtn" not in r_ui.text
+        and "chatLangChips" not in r_ui.text,
         f"bytes={len(r_ui.text)}",
     )
     check("html-static-robolexi", client.get("/static/img/robolexi_avatar.png").status_code == 200)
     check("html-static-jerry", client.get("/static/img/jerry_avatar.png").status_code == 200)
+
     r_bun = client.get("/offline-bundle")
     bun = r_bun.json()
     check(
@@ -324,6 +328,44 @@ def main() -> None:
         and '"08000-3000-10"' not in r_bun.text
         and len(bun["chunks"]) > 2000,
         f"ngos={len(bun['ngos'])}, chunks={len(bun['chunks'])}",
+    )
+
+    r_i18n = client.get("/static/i18n.json")
+    i18n_data = r_i18n.json()
+    langs = ("en", "pcm", "ha", "ig", "yo")
+    en_keys = set(i18n_data["ui"]["en"].keys())
+    ui_ok = r_i18n.status_code == 200 and all(
+        set(i18n_data["ui"][lg].keys()) == en_keys
+        and all(bool(i18n_data["ui"][lg][k]) for k in en_keys)
+        for lg in langs
+    )
+    check("i18n-ui-complete-5-langs", ui_ok, f"keys={len(en_keys)}")
+
+    ngo_names = [n["name"] for n in bun["ngos"]]
+    missing_ngos = [
+        (nm, lg)
+        for nm in ngo_names
+        for lg in ("pcm", "ha", "ig", "yo")
+        if nm not in i18n_data["ngos"]
+        or lg not in i18n_data["ngos"][nm]
+        or not all(str(i18n_data["ngos"][nm][lg].get(f) or "").strip() for f in ("location", "disability_focus", "description"))
+    ]
+    check("i18n-all-21-ngos-translated", len(missing_ngos) == 0, f"missing={missing_ngos[:3]}")
+
+    r_clar_ha = graph_mod.run_turn(g_off, "xyzqw", thread_id="t-clar-ha", use_llm=False, language="ha")
+    r_clar_ig = graph_mod.run_turn(g_off, "xyzqw", thread_id="t-clar-ig", use_llm=False, language="ig")
+    check(
+        "graph-localized-clarify-ha-ig",
+        r_clar_ha["route"] == "clarify"
+        and "08000-3000-100" in (r_clar_ha["answer"] or "")
+        and "haƙƙinka" in (r_clar_ha["answer"] or "")
+        and bool(r_clar_ha["translation_notice"])
+        and "Hausa" in r_clar_ha["translation_notice"]
+        and r_clar_ig["route"] == "clarify"
+        and "08000-3000-100" in (r_clar_ig["answer"] or "")
+        and "ikike" in (r_clar_ig["answer"] or "")
+        and bool(r_clar_ig["translation_notice"])
+        and "Igbo" in r_clar_ig["translation_notice"],
     )
 
     print("\nALL OFFLINE PROTO TESTS PASSED (zero API calls spent).")

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import chat  # history_for_prompt, for the prompt-version caption
 import telemetry  # H7: counts-only stdout lines; no network, no file
-from ui_i18n import LAW_IN_ENGLISH, T, current_lang  # chrome only, never the law
+from ui_i18n import LAW_IN_ENGLISH, T, current_lang, translate_ngo_row  # chrome only, never the law
 
 
 def _st():
@@ -340,15 +340,17 @@ def render_help_records(payload, turn_index: int = 0):
     confirm = payload.get("needs_confirmation") and not narrowed
     if confirm:
         st.warning("🔍 " + payload.get("confirm_prompt", ""))
+    lang = current_lang()
     for r in records[N_HELPLINES:]:  # org rows; banner rows live in the pinned banner
+        disp = translate_ngo_row(r, lang)
         badge = " ⚠️ *please confirm this matches your need*" if confirm else ""
         st.markdown("**%s**%s" % (r.get("name", "?"), badge))
         contact = "📞 %s" % r.get("phone", "")
         if r.get("email"):
             contact += " | ✉️ %s" % r["email"]
-        lines = ["Focus: %s | Location: %s" % (r.get("disability_focus", ""),
-                                               r.get("location", "")), contact,
-                 r.get("website", ""), r.get("description", "")]
+        lines = ["Focus: %s | Location: %s" % (disp.get("disability_focus", ""),
+                                               disp.get("location", "")), contact,
+                 r.get("website", ""), disp.get("description", "")]
         st.markdown("\n".join("- " + x for x in lines if x))
     with st.expander("🔎 Filter or sort these organisations", expanded=False):
         st.selectbox("Disability type", [NGO_ANY_TYPE] + types, key=k_type)

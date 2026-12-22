@@ -68,9 +68,22 @@ Current state only. Replace lines; do not append history. Dated history to 2026-
   to Chat (Jerry Zachary Bannister GitHub photo, bio, GitHub/Flutterwave/Email links, CC BY 4.0 credit), clearer
   language-selection prompt, explicit **Offline mode (limited features)** banner, 25/50-reply chat cap + Clear button,
   and **100% offline hybrid search** (portable SQLite keyword fallback + on-device ONNX Runtime verified live on
-  `saurara` returning `offline-hybrid`). **Switched to HTML Phone Mode (2026-12-22):** `proto_agents/static/index.html`
-  served at `http://127.0.0.1:8000/` (zero emulator, instant reload, phone-frame + Wide View toggle, offline bundle
-  at `/offline-bundle`, verified in Playwright with 0 console errors). **Drive D reclaimed:** deleted `saurara` AVD
+  `saurara` returning `offline-hybrid`). **Switched to HTML Phone Mode & polished startup/i18n (2026-12-22):**
+  `proto_agents/static/index.html` + `proto_agents/static/i18n.json` (`111` UI keys + all `21` NGOs translated across
+  `en/pcm/ha/ig/yo`, org names & phones verbatim; backend `graph.py` notices/clarify/refusals localized) served at
+  `http://127.0.0.1:8000/` with KONAMI-style white studio splash (Robolexi + JJMB above Impact Mosaic), full-screen
+  first-run Language + Name onboarding (no bottom nav), returning-user *"Continue as {name}? / Continue with {lang}?"*
+  confirmation saved device-only (`localStorage`), Option A Chat-first shell with *"Browse Help & NGOs"* CTA, active
+  language pill + `New chat` inside Chat (removed from Settings), fixed multi-number `tel:` links, zero console errors
+  in Playwright, and all offline checks in `proto_agents/test_proto.py` PASS (0 API calls). **Streamlit web app
+  polished + DeepSeek + 10-chat Flutterwave gate (2026-12-22, on this branch only):** `app.py` + `src/rag.py`
+  (stdlib DeepSeek `deepseek-flash`, zero new packages, `DRLCA_DEEPSEEK_DAILY_CAP=100`) + `src/ui_i18n.py` (5
+  languages + 21 NGOs translated, org names/phones verbatim) + 3 tabs (`Chat | Help & NGOs | About & Support`) +
+  `✚ New chat` in Chat + **JJMB** above **Impact Mosaic** + Jerry photo/links + **10-chat limit** with Flutterwave
+  donation link (`https://flutterwave.com/donate/gmyzcbwwzafs`) and optional `DRLCA_SUPPORTER_CODE`; running at
+  `http://127.0.0.1:8501/`. All 6 `drlca-rag` suites PASS (`test_phase05` `219` asserts), Playwright **0 console
+  errors**. Next: owner review, retry v2 Robolexi portrait when image server frees up, sync to `mobile/`, then build
+  one phone-only `arm64-v8a` APK. **Drive D reclaimed:** deleted `saurara` AVD
   (`9.7 GB` incl. `4.1 GB` snapshot) + Android build outputs (`2.57 GB → 12.74 GB free`, `+10.17 GB`). Tracked Kotlin
   source intact. All `proto_agents/test_proto.py` checks, Android unit tests, live DeepSeek smoke, and all 6 existing
   `drlca-rag` suites PASS.

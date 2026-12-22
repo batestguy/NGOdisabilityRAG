@@ -3828,3 +3828,55 @@ every press.** My check verified the *state*. It never verified the *focus*. Les
 - **Verified:** `proto_agents/test_proto.py` **ALL PASS**; Playwright visually inspected Chat intro, About tab, and
   Offline Mode banner with **0 console errors** (after adding `[hidden] { display: none !important; }` and top-scroll
   for onboarding). `uvicorn` left running at `http://127.0.0.1:8000/`.
+
+### 2026-12-22 (startup flow & full 5-language localization) — HTML Phone Mode polished
+
+- **What changed (owner-requested UX):**
+  - Created `proto_agents/static/i18n.json` (`111` identical non-empty UI keys across `en/pcm/ha/ig/yo`, cached in
+    `localStorage`) + natural translations (`location`, `disability_focus`, `description`) for all **21** NGOs
+    (keeping organisation names, phone numbers, emails, and websites verbatim). Localized backend
+    `TRANSLATION_NOTICES`, `CLARIFY_QUESTIONS`, `REFUSAL_MESSAGES`, `CITE_WARNINGS`, and `CASE_NEWS_NOTICES` in
+    `proto_agents/graph.py` while keeping English fallback strings unchanged.
+  - Added full-screen KONAMI-style white studio splash screen (`#splashScreen`: Robolexi + `"Developed by"` +
+    **JJMB Data Science Hub** above **Impact Mosaic**, 7 s auto-advance, tap/Enter/Space skip, reduced-motion
+    safe, DRAC toll-free footer).
+  - Split first run into full-screen **Step 1 of 2 — Language** and **Step 2 of 2 — Optional name** (no bottom nav
+    or composer visible). Returning launches remember language + optional name **only on this device**
+    (`localStorage`) and display a **Welcome back!** confirmation (*"Continue as {name}? / Continue with {lang}?"*).
+    Updated About & onboarding privacy copy honestly to match device-only remembering.
+  - Option A main shell: opens into Chat with bottom tabs (`Chat | About | Help & NGOs | Settings`) and a
+    *"Browse Help & NGOs"* button inside Robolexi's greeting. Removed top language chips from Chat (replaced with
+    clickable active-language pill jumping to Settings) and removed `New chat` from Settings; `New chat` inside Chat
+    now keeps the user's current language & name instead of resetting to Step 1.
+  - Fixed pre-existing multi-number `tel:` concatenation bug (JONAPWD → `tel:+2349063322622`, CCD →
+    `tel:+2348157205555`), tightened splash/startup vertical fit, raised composer textarea `min-height` to `48px`
+    so 2-line Nigerian-language placeholders never clip, and localized region `aria-label`s, `<html lang>`, and
+    speech/mic locale hints (`en-NG`, `ha-NG`, `ig-NG`, `yo-NG`).
+- **Verified:** `proto_agents/test_proto.py` **ALL PASS** (0 API calls; incl. `i18n-ui-complete-5-langs -- keys=111`,
+  `i18n-all-21-ngos-translated -- missing=[]`, `graph-localized-clarify-ha-ig`, `html-phone-mode-ui -- bytes=81079`).
+  Playwright verified splash, Step 1 Language, Hausa Step 2/Chat/NGOs/About/Settings, Igbo switch + reload returning
+  screen + `New chat` staying in Chat in Igbo, fixed JONAPWD/CCD `tel:` links, and **0 console errors / 0 warnings**.
+- **Unproven / next:** native-speaker review of all 4 Nigerian-language translations (`pcm/ha/ig/yo`), live AI turns
+  in Pidgin/Igbo/Yorùbá, and syncing these UI/i18n changes into Android `mobile/` once the owner approves.
+
+### 2026-12-22 (Streamlit polish + DeepSeek + 10-chat Flutterwave gate) — `proto/langgraph-mobile` only
+
+- **Splash extended to 7 s** in HTML Phone Mode (`SPLASH_MS = 7000`, `progressSweep 7s`), live-verified HTTP 200.
+- **Robolexi portrait v2 attempt:** `image-generator` returned HTTP 503 (`gemini-nano-banana-3` capacity unavailable);
+  no image replaced; retry once capacity returns or owner supplies artwork.
+- **Streamlit (`app.py`, `src/rag.py`, `src/ui_i18n.py`, `src/ui_render.py`):**
+  - Added stdlib-only DeepSeek Chat Completions (`deepseek-flash`) with zero new pip installs, keeping Layer 1/2
+    refusals, `LLM_EXCLUDED_DOCS`, and `verify_citations()` identical to Gemini; added server-wide daily cap
+    (`DRLCA_DEEPSEEK_DAILY_CAP=100`).
+  - Extended `src/ui_i18n.py` to all 5 languages (`en/pcm/ha/ig/yo`) + `LEGAL_INFO_NOTICE_PCM` + lazy-loaded
+    `translate_ngo_row()` sharing `proto_agents/static/i18n.json` (org names/phones/emails/websites verbatim).
+  - Polished UI with 3 tabs (`Chat | Help & NGOs | About & Support`), `Active language` + `Chats used (X / 10)` +
+    `✚ New chat` inside Chat, Robolexi welcome card with **JJMB** above **Impact Mosaic**, creator card (Jerry
+    Zachary Bannister photo + GitHub/Flutterwave/Email), safe single-number `tel:` links, and **10-chat limit**
+    (`DRLCA_FREE_CHAT_LIMIT=10`) linking to `https://flutterwave.com/donate/gmyzcbwwzafs` with optional
+    `DRLCA_SUPPORTER_CODE` unlock.
+- **Verified:** fixed 1 line-wrap assert (`chat-input-present`), then all 6 `drlca-rag` suites PASS (`test_phase03`,
+  `test_phase04`, `test_phase05` **`219` asserts**, `test_phase09_ops`, `audit_corpus`, `audit_fixed_text`) +
+  `proto_agents/test_proto.py` ALL PASS (0 paid API calls). Live Streamlit at `http://127.0.0.1:8501/` passed
+  Playwright checks (English Chat, Hausa Help & NGOs with 21 orgs + fixed `tel:` links, Hausa About & Support) with
+  **0 console errors**. `main` and Render untouched.

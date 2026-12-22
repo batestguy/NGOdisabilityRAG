@@ -3,7 +3,8 @@
 > **■■ 2026-12-22: PROTOTYPE BRANCH `proto/langgraph-mobile` — BUILT, VERIFIED, COMMITTED & PUSHED ■■**
 >
 > **Branch:** `proto/langgraph-mobile` (`origin/proto/langgraph-mobile`; `main` = `7e778b8`, Render live site,
-> `src/`, `app.py`, `data/`, and `C:\conda-envs\drlca-rag` remain **untouched**). Pushing this branch does
+> `data/`, `requirements*.txt`, and `C:\conda-envs\drlca-rag` remain **untouched**; `app.py`, `src/rag.py`,
+> `src/ui_i18n.py`, `src/ui_render.py`, `static/`, and `scripts/test_phase05.py` are updated on this branch only). Pushing this branch does
 > **not** deploy Render. Full results: **`docs/phases/20_langgraph_multimodal_android_prototype.md`**.
 >
 > * **Default test UI — HTML Phone Mode (owner decision 2026-12-22):**
@@ -21,22 +22,37 @@
 >     phone-only APK (`arm64-v8a`), save that single final APK outside `mobile/app/build/`, and clear temporary
 >     Gradle/build folders immediately so Drive D stays free.
 >
-> * **Locked product & UI decisions (in both HTML Phone Mode & `mobile/`):**
+> * **Locked product & UI decisions (updated 2026-12-22 — live in HTML Phone Mode; Android `mobile/` sync pending owner approval):**
 >   * **Robolexi:** Female Nigerian lawyer caricature (curled white wig, white bands, green-white-green inner wear,
->     black gown), `"Robolexi"` name label attached below portrait, cartoon speech bubbles, deterministic self-intro
->     at start.
->   * **Onboarding & guardrails:** Deterministic **Step 1 — Select your preferred language** (`EN / PCM / HA / IG / YO`)
->     + **Step 2** optional privacy-safe name (`_clean_user_name()` anti-prompt-injection filter, never persisted to
->     disk, with *"Skip / Stay anonymous"*); never blocks typing directly. Visible `Clear` button + 25-reply soft
->     reminder + 50-reply hard cap with `Copy last answer`. Explicit green Online / amber **Offline mode (limited
->     features)** banner.
+>     black gown), `"Robolexi"` name label attached below portrait, cartoon speech bubbles.
+>   * **Startup flow (KONAMI-style studio intro → full-screen onboarding → returning prompt):**
+>     * White full-screen `#splashScreen` (`Robolexi`, subtitle, `"Developed by"`, **JJMB Data Science Hub** above
+>       **Impact Mosaic**, 7 s auto-advance + `"Tap to continue"`, reduced-motion safe, DRAC footer).
+>     * First run shows full-screen **Step 1 of 2 — Choose your language** (`EN / PCM / HA / IG / YO`) and
+>       **Step 2 of 2 — Optional name** (`_clean_user_name()` filter, *"Skip / Stay anonymous"*), with **no bottom
+>       tabs or composer** until complete.
+>     * Returning runs remember language + optional name **only on this device** (`localStorage`, never shared,
+>       honestly stated in onboarding + About privacy note) and ask *"Continue as {name}?"* and
+>       *"Continue with {lang}?"* with buttons to switch name or language.
+>   * **Main app shell (Option A) & Chat/Settings cleanup:** Opens straight into Chat with bottom tabs
+>     (`Chat | About | Help & NGOs | Settings`) and a *"Browse Help & NGOs"* button inside Robolexi's greeting.
+>     Language chips removed from top of Chat (replaced by a clickable active-language pill jumping to Settings)
+>     and `New chat` moved exclusively into Chat (keeps current language & name, never bounces back to the intro).
+>     25-reply soft reminder + 50-reply hard cap with `Copy last answer`, explicit green Online / amber
+>     **Offline mode (limited features)** banner.
+>   * **Full 5-language localization (`proto_agents/static/i18n.json`):** `111` UI keys across `en/pcm/ha/ig/yo`
+>     (cached offline) + natural translations (`location`, `disability_focus`, `description`) for all **21** NGOs
+>     (keeping org names, phone numbers, emails, and websites verbatim); backend `graph.py` notices, clarify,
+>     refusal, cite-warning, and news notices also localized. Official Nigerian law excerpts stay verbatim in English.
+>     Honest note shown whenever a non-English language is active (not yet native-speaker reviewed). Fixed
+>     multi-number `tel:` links (JONAPWD/CCD) and localized screen-reader region labels + `<html lang>` + voice/mic
+>     locale hints.
 >   * **Branding & About tab:** **JJMB Data Science Hub** logo placed **ABOVE** **Impact Mosaic** Nigeria disability
 >     unity emblem (collaboration). Soft Streamlit wheelchair-basketball watermark (`Onwuka Glory, Wikimedia Commons,
->     CC BY 4.0`, automatically hidden in High-Contrast mode). **About** tab placed right next to **Chat**
->     (`Chat | About | Help & NGOs | Settings`) featuring **Jerry Zachary Bannister** (bundled GitHub `@batestguy`
->     photo, *"Wheelchair user • Statistician, Data Scientist & ML Builder"*, *"Built to assist disabled Nigerians"*),
->     links to GitHub (`https://github.com/batestguy`), Flutterwave (`https://flutterwave.com/donate/gmyzcbwwzafs`),
->     and email (`batesthommie@gmail.com`).
+>     CC BY 4.0`, automatically hidden in High-Contrast mode). **About** tab placed right next to **Chat** featuring
+>     **Jerry Zachary Bannister** (bundled GitHub `@batestguy` photo, *"Wheelchair user • Statistician, Data Scientist
+>     & ML Builder"*, *"Built to assist disabled Nigerians"*), links to GitHub (`https://github.com/batestguy`),
+>     Flutterwave (`https://flutterwave.com/donate/gmyzcbwwzafs`), and email (`batesthommie@gmail.com`).
 >   * **Helpline invariant:** DRAC Toll-Free `08000-3000-100` ONLY, pinned on top; removed WhatsApp `08000-3000-10`
 >     absent everywhere.
 >
@@ -54,16 +70,16 @@
 >   live `saurara` emulator online & offline (`offline-hybrid` / portable SQLite keyword fallback + ONNX Runtime
 >   `1.32.0`) checks PASS; all 6 existing `drlca-rag` suites PASS.
 >
+> * **Streamlit web app polished + DeepSeek + 10-chat Flutterwave gate (2026-12-22, on `proto/langgraph-mobile` only; `main`/Render untouched):**
+>   * **Run locally:** `C:\conda-envs\drlca-rag\python.exe -m streamlit run app.py --server.port 8501` → **`http://127.0.0.1:8501/`**.
+>   * **Added:** stdlib-only DeepSeek (`deepseek-flash`) alongside Gemini free tier in `src/rag.py` (zero new pip packages; `C:\conda-envs\drlca-rag` untouched), server-wide daily cap (`DRLCA_DEEPSEEK_DAILY_CAP`, default `100`), 5 languages (`en/pcm/ha/ig/yo`) + all 21 NGOs translated via `translate_ngo_row()` (org names & phones verbatim), 3 tabs (`Chat | Help & NGOs | About & Support`), `✚ New chat` inside Chat, Robolexi welcome card + **JJMB** above **Impact Mosaic** + Jerry's photo & links, and a **10-chat session limit** (`DRLCA_FREE_CHAT_LIMIT`, default `10`) prompting **Flutterwave** support (`https://flutterwave.com/donate/gmyzcbwwzafs`) with optional `DRLCA_SUPPORTER_CODE` unlock.
+>   * **Verified:** all 6 `drlca-rag` suites PASS (`test_phase05` **`219` asserts**), `proto_agents/test_proto.py` ALL PASS (0 paid API calls), Playwright live Streamlit check **0 console errors**.
+>
 > * **Open next steps / decisions after clearing context:**
->   1. **Streamlit + DeepSeek decision (owner):** Live Render site (`app.py`) must remain $0/month (Gemini free tier)
->      — decide whether DeepSeek on Streamlit should be local-only or password-protected/daily-capped opt-in.
->   2. **HTML Phone Mode polish:** Gather owner's live clicks/feedback on `http://127.0.0.1:8000/` before freezing
->      the final UI.
->   3. **Single final phone-only APK:** Sync any HTML tweaks back to `mobile/` (plus render `**bold**` cleanly in
->      `ChatScreen.kt`), build one phone-only APK (`arm64-v8a`), save it outside `mobile/app/build/`, and delete
->      `mobile/app/build/`.
->   4. **Remaining unproven checks:** Live DeepSeek turns in Pidgin/Igbo/Yorùbá, native-speaker translation review,
->      and physical Android phone install/test.
+>   1. **Robolexi portrait v2 (owner request):** image-generator hit HTTP 503 capacity error on 2026-12-22; retry once capacity returns (or owner provides artwork) for dark-skinned Nigerian female barrister with long flowing black hair, soft-glam makeup, white barrister wig + bands, black gown, green-white-green inner wear (*Iwájú*-inspired).
+>   2. **Live test & polish:** Owner reviews both `http://127.0.0.1:8000/` (phone view) and `http://127.0.0.1:8501/` (Streamlit web app); decide whether/when to set `DRLCA_SUPPORTER_CODE` and `DRLCA_DEEPSEEK_DAILY_CAP` before any public deploy.
+>   3. **Single final phone-only APK:** Sync HTML tweaks (and v2 Robolexi portrait) back to `mobile/` (plus render `**bold**` cleanly in `ChatScreen.kt`), build one phone-only APK (`arm64-v8a`), save it outside `mobile/app/build/`, and delete `mobile/app/build/`.
+>   4. **Remaining unproven checks:** Live DeepSeek turns in Pidgin/Igbo/Yorùbá, native-speaker translation review, and physical Android phone install/test.
 >
 > * Existing `2026-10-25` H8 / H6-S / H7 items remain active below.
 
