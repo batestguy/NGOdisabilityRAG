@@ -1,0 +1,16 @@
+{
+  "name": "Robolexi — Nigerian Disability Rights",
+  "short_name": "Robolexi",
+  "description": "Accessible Nigerian disability-rights legal assistant & verified NGO directory by JJMB Data Science Hub & Impact Mosaic.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0E6E47",
+  "theme_color": "#0E6E47",
+  "icons": [
+    {
+      "src": "/static/img/robolexi_avatar.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Phase 20 — LangGraph Multi-Agent Multimodal + FAISS Hybrid RAG + Native Android APK Prototype
 
-**Status: PLANNED & SCAFFOLDED (untested — paused 2026-12-21 at owner request).**
+**Status: BUILT & VERIFIED (2026-12-22, uncommitted on `proto/langgraph-mobile`).**
 **Branch:** `proto/langgraph-mobile` (cut from `phase11/h8a-accessregs` at `ac50ec6`, so it inherits corpus v3 including Accessibility Regulations 2023).
 **Production impact:** ZERO. `main` (`7e778b8`), Render deployment, `src/*.py`, `app.py`, `requirements.txt`, `requirements-rag.txt`, `data/`, `scripts/test_phase*.py`, and the pinned `C:\conda-envs\drlca-rag` environment are **untouched**.
 **DeepSeek API spend so far:** **0 calls** (only one read-only `GET /models` check, zero tokens).
@@ -336,4 +336,35 @@ C:\conda-envs\drlca-rag\python.exe scripts\audit_fixed_text.py
 - [ ] `proto_agents/README.md` + `mobile/README.md` added.
 
 ## Results
-*(paused 2026-12-21 at planning + scaffold stage per owner request; no tests run and zero DeepSeek calls spent yet.)*
+**Verified 2026-12-22 (all tests executed directly on Drive D):**
+- **Environment:** `D:\NGORAG\.venv-proto` installed cleanly from `proto_agents/requirements-proto.txt`; `C:\conda-envs\drlca-rag` untouched.
+- **FAISS vector store:** `2,355` corpus v3 chunks, `dim=384`, `sha=1f1f8c083a24…`. Sanity query `"Can my employer refuse to hire me because I'm blind?"` surfaced `[Factsheet Section 9]` (`0.6650`) and `[Act cl. 29]` (`0.6650`).
+- **ONNX parity:** Direct `onnxruntime` inference on `model_optimized.onnx` (`63.39 MB`, inputs `input_ids`, `attention_mask`, `token_type_ids`, output `last_hidden_state`) + CLS pooling + L2 norm matched `fastembed` with **cosine = `1.0`**.
+- **Android offline bundle exported:** `ngo_verified.json` (`21` rows, `9.1 KB`, DRAC `08000-3000-100` first, no WhatsApp), `legal_corpus_v3.json` (`1,125.2 KB`), gitignored `legal_v3.db` (`1,756.0 KB`), `embeddings_v3.f32` (`3.45 MB`), `model_optimized.onnx` (`63.39 MB`), `vocab.txt` (`30,522` tokens), `manifest.json`.
+- **Backend offline tests (`proto_agents/test_proto.py`):** **ALL PASS** (0 API calls), incl. multilingual Hausa, Pidgin greeting, `user_name` greeting + prompt-injection neutralization, verifier retry repair, fail-closed, Layer-2 refusal, separate 6th-agent `news-not-triggered-on-routine-law`, `news-agent-verified-separate`, `news-agent-bad-web-tag-fails-closed`, and FastAPI `TestClient` JSON/multipart checks.
+  - *Observation:* `layer1-refusal-or-strict-floor` passed with `route=legal, refused=False, n_excerpts=15` because the probe includes the real legal word `"rights"` (audited `src/retrieve.py` behaviour; online AI still refuses at Layer 2).
+- **Live DeepSeek smoke (`smoke_deepseek.py --live-deepseek`, `deepseek-flash`):** **6 calls total, ALL PASS**:
+  - Call 1 (dual-route): `16/16` citations `number_ok=True`, DRAC first.
+  - Call 2 (follow-up): `10/10` citations `number_ok=True`.
+  - Call 3 (vision bank-sign PNG): triggered live verifier retry and repaired to `pass`.
+  - Call 4 (Hausa): natural Hausa + `translation_notice` + `11/11` citations `number_ok=True`.
+- **Live 6th-agent test (`Recent Cases & News Agent`, 2 DeepSeek calls):** fetched 5 trusted Nigeria/rights outlets (Arise News, TheCable, Human Rights Watch, The Nation, Premium Times); statutory Legal Agent refused cleanly (`refused`); separate news summary honestly noted advocacy/enforcement rather than court outcomes with all `[Web N]` tags verified.
+- **Android build & unit tests (`.\gradlew.bat testDebugUnitTest assembleDebug`):** **BUILD SUCCESSFUL**; APK at `D:\NGORAG\mobile\app\build\outputs\apk\debug\app-debug.apk` (**`164.10 MB`** — unstripped debug APK bundling `arm64-v8a` + `x86_64` ONNX Runtime libs + uncompressed `63.39 MB` ONNX model + `3.45 MB` vectors + `1.76 MB` SQLite DB; much larger than the initial `55–85 MB` estimate).
+- **Live `saurara` emulator checks (all visually inspected):**
+  - Fixed Android 17 edge-to-edge overlap via `statusBarsPadding()` on top helpline header.
+  - Fixed startup ANR by lazy-initializing SQLite and moving `loadNgos()` off the main thread.
+  - Fixed stock Android SQLite lacking `fts5` (`no such module: fts5`) by adding portable parameterized SQLite keyword search fallback in `LocalSqliteSearch.kt`.
+  - Verified live: Robolexi avatar (`drawable-nodpi/robolexi_avatar.png`, `256x256`, `62.7 KB`) + bold `"Robolexi"` name pill + cartoon speech bubbles + deterministic 5-language intro + optional name (`Use this name` / `Skip / Stay anonymous`) + visible `Clear` button + online DeepSeek reply (1 call) + NGOs tab (`21` orgs, DRAC first) + Settings **Offline mode (limited features)** banner + **100% offline hybrid search** (`I DRLCA_OFFLINE: ONNX ready: count=2355, dim=384`, `Offline Hybrid Search: hybrid`, `[Factsheet Section 28] • offline-hybrid`).
+- **Existing `drlca-rag` non-regression:** `test_phase03`, `test_phase04`, `test_phase05` (`214` asserts), `test_phase09_ops`, `audit_corpus`, `audit_fixed_text` — **ALL PASS**.
+- **Unproven:** physical Android phone install/LAN Wi-Fi test, device camera/microphone voice packs for Nigerian languages, live DeepSeek turns in Pidgin/Igbo/Yorùbá, native-speaker legal translation review, and non-English adversarial prompt suite.
+- **Branding, splash, watermark & About tab update (2026-12-22):**
+  - Bundled `jjmb_logo.png` (above `impact_mosaic_logo.png` from `D:\AyubaGufwanDisabiliyt\dist\impact-mosaic-unity-nigeria.png`), `watermark_bg.jpg` (CC BY 4.0, hidden in High-Contrast mode), `jerry_avatar.png` (bundled GitHub avatar for `batestguy`), and `ic_launcher_brand.png` (`core-splashscreen:1.0.1`, green `#0E6E47` splash theme).
+  - Added **About** tab right next to **Chat** (`AboutScreen.kt`) with collaboration card, Jerry Zachary Bannister bio + GitHub/Flutterwave/Email buttons, privacy note, DRAC helpline, and Wikimedia attribution. Clarified `Step 1 — Select your preferred language` across all 5 languages.
+  - `.\gradlew.bat testDebugUnitTest assembleDebug`: **BUILD SUCCESSFUL** (all unit tests incl. `brandAndCreatorDrawablesBundled`).
+  - Visually verified on `saurara`: Robolexi splash screen (`01_branded_intro.png`), About collaboration card with JJMB above Impact Mosaic + soft watermark (`02_about_screen.png`), About creator card with Jerry's GitHub photo + links (`03_about_creator.png`), and intro text nodes via `ui_b1.xml` (4 bottom tabs: `Chat | About | Help & NGOs | Settings`). Note: `04_chat_intro_branded.png` was not captured because `adb` went offline right before that final tap.
+  - **Emulator GPU speed finding:** `WHPX(10.0.22000)` is active, **but** emulator `37.3.10` rejected `-gpu angle_d3d11` (`not valid, switching to 'auto'`) and Intel UHD Graphics 620 driver `31.0.101.2134` exposes Vulkan `1.3.215` (below required `1.3.240`), forcing CPU `lavapipe`/`swiftshader` rendering (`boot=95.3s` vs `113.6s`). All daemons (`saurara`, `uvicorn`) stopped cleanly. No files deleted; awaiting owner sign-off on Drive D cleanup and Streamlit DeepSeek option.
+- **Switched to HTML Phone Mode & Drive D cleanup (2026-12-22, owner-authorized):**
+  - Deleted `D:\Android\.android\avd\saurara.avd` + `saurara.ini` (`9.7 GB` incl. `4.1 GB` RAM snapshot) and Android build outputs (`mobile/app/build`, `mobile/build`, `mobile/.gradle`, `mobile/.kotlin`, `assets/vectorstore`, `assets/legal_v3.db`). Drive D free space jumped **`2.57 GB → 12.74 GB` (`+10.17 GB` reclaimed)**. Tracked Kotlin source remains intact (`app-debug.apk` inside `mobile/app/build/` was cleared before the owner asked to leave only the final build; ready to rebuild a single phone-only APK once UI tweaks settle).
+  - Built self-contained **HTML Phone Mode** at `proto_agents/static/index.html` (+ `manifest.webmanifest`, 5 copied brand images in `proto_agents/static/img/`), wired into `proto_agents/api.py` (`GET /`, `GET /static/*`, `GET /offline-bundle`).
+  - Caught & fixed 2 real HTML polish bugs immediately via Playwright inspection: added `[hidden] { display: none !important; }` (so limit/attachment bars stay hidden on launch) and kept onboarding scrolled to top (`scrollTop = 0`) so Robolexi + JJMB above Impact Mosaic are visible at once.
+  - Verified: `proto_agents/test_proto.py` **ALL PASS** (incl. `html-phone-mode-ui`, `html-static-robolexi`, `html-static-jerry`, `api-offline-bundle`), Playwright **0 console errors**, visually inspected `html_01_chat_intro.png`, `html_02_about.png`, and `html_03_offline.png`. `uvicorn` left running at `http://127.0.0.1:8000/`.

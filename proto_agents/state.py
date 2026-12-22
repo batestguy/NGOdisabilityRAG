@@ -22,6 +22,8 @@ class AgentState(TypedDict, total=False):
     use_llm: bool
     plain_language: bool
     use_faiss: bool
+    language: str
+    user_name: str
 
     route_decision: str  # "legal" | "ngo" | "both" | "greeting" | "clarify"
     route_reason: str
@@ -37,6 +39,13 @@ class AgentState(TypedDict, total=False):
     ngo_records: list[dict[str, Any]]
     ngo_meta: dict[str, Any]
 
+    # Separate 6th agent: unverified recent Nigeria/Africa disability case news context
+    needs_case_news: bool
+    case_news_ran: bool
+    case_news_items: list[dict[str, Any]]
+    case_news_summary: str | None
+    case_news_notice: str | None
+
     draft_answer: str | None
     cite_check: list[dict[str, Any]]
     cite_feedback: str
@@ -44,6 +53,7 @@ class AgentState(TypedDict, total=False):
     verified_answer: str | None
     refused: bool
     cite_warning: str | None
+    translation_notice: str | None
 
     agent_trace: list[dict[str, Any]]
     usage: dict[str, int]
@@ -81,18 +91,31 @@ class AgentTraceItem(BaseModel):
     detail: str
 
 
+class CaseNewsItem(BaseModel):
+    index: int
+    title: str
+    source: str = ""
+    published: str = ""
+    url: str = ""
+    trusted: bool = False
+
+
 class ChatRequest(BaseModel):
     message: str = Field(..., min_length=0)
     thread_id: str = "default"
     use_llm: bool = True
     plain_language: bool = True
     use_faiss: bool = True
+    language: str = "en"
+    user_name: str | None = None
 
 
 class ChatResponse(BaseModel):
     thread_id: str
     route: str
     route_reason: str
+    language: str = "en"
+    translation_notice: str | None = None
     helpline: dict[str, str]
     legal_notice: str
     answer: str | None = None
@@ -102,6 +125,9 @@ class ChatResponse(BaseModel):
     excerpts: list[ExcerptItem] = Field(default_factory=list)
     status_notes: list[str] = Field(default_factory=list)
     ngos: list[NgoItem] = Field(default_factory=list)
+    case_news_summary: str | None = None
+    case_news_notice: str | None = None
+    case_news_items: list[CaseNewsItem] = Field(default_factory=list)
     attachment_summaries: list[str] = Field(default_factory=list)
     extracted_media_text: str = ""
     agent_trace: list[AgentTraceItem] = Field(default_factory=list)

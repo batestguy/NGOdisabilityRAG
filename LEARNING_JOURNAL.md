@@ -3760,3 +3760,71 @@ every press.** My check verified the *state*. It never verified the *focus*. Les
   **pure-Kotlin dot-product** (< 3 ms, matching `faiss.IndexFlatIP` identically, zero native C plugin fragility) +
   **`onnxruntime-android:1.32.0`** (16 KB page-size aligned) with quantized `BAAI/bge-small-en-v1.5`, lazy-loaded on
   first offline search. Generated model/vector/DB assets stay gitignored (`assets/vectorstore/`, `assets/legal_v3.db`).
+
+## 2026-12-22 — Prototype built & verified: Robolexi, 6-agent LangGraph, ONNX offline Android APK
+
+- **Branch & isolation:** Built and verified entirely on `proto/langgraph-mobile` (uncommitted, `main` = `7e778b8`,
+  `src/`, `app.py`, `data/`, and `C:\conda-envs\drlca-rag` untouched). All new Python packages, FastEmbed cache,
+  FAISS index, and Android build outputs stay inside `D:\NGORAG` (gitignored).
+- **What shipped in the working tree:**
+  - `D:\NGORAG\.venv-proto` clean install (`PROTO ENV OK`); FAISS `IndexFlatIP` (`2,355` chunks, `dim=384`,
+    `sha=1f1f8c083a24…`; `[Act cl. 29]` cosine `0.6650`). Direct `onnxruntime` inference on `model_optimized.onnx`
+    (`63.39 MB`) matched `fastembed` with **cosine = `1.0`**.
+  - **6-node LangGraph backend (`proto_agents/`):** added multilingual support (`en/pcm/ha/ig/yo/auto`) with
+    verbatim English citation tags + translation notice, optional sanitized `user_name` with prompt-injection block,
+    **Robolexi** localized greetings, and a separate $0 Google News RSS **Recent Cases & News Agent**
+    (`proto_agents/case_news.py`) with hard disability+Africa relevance filtering and fail-closed `[Web N]` checks.
+  - **Native Kotlin/Compose Android APK (`mobile/`, `164.10 MB` debug APK):** **Robolexi** caricature portrait
+    (`res/drawable-nodpi/robolexi_avatar.png`, `256×256`, `62.7 KB`), bold name pill below portrait, cartoon speech
+    bubbles, deterministic 5-language intro, optional name + Skip, visible `Clear` button + 25/50-reply chat cap,
+    explicit **Offline mode (limited features)** banner, separate unverified web-context card, and bundled offline
+    hybrid search (`onnxruntime-android:1.32.0` + `embeddings_v3.f32` + `legal_v3.db`).
+- **Real bugs caught & fixed via emulator testing:**
+  1. Android 17 edge-to-edge drew the helpline banner behind the clock bar → fixed with `statusBarsPadding()`.
+  2. Cold-start ANR from synchronous SQLite/asset loading on the main thread → fixed via `by lazy` + `Dispatchers.IO`.
+  3. Stock Android API 37 SQLite omits `fts5` (`no such module: fts5`) → added portable parameterized SQLite
+     keyword fallback in `LocalSqliteSearch.kt`, verified live as `Offline Hybrid Search: hybrid` (`offline-hybrid`).
+- **Verification summary:**
+  - `proto_agents/test_proto.py`: **ALL PASS** (0 API calls).
+  - `proto_agents/smoke_deepseek.py --live-deepseek`: **6 calls, ALL PASS** (dual-route `16/16`, follow-up `10/10`,
+    vision bank-sign PNG triggered live citation-verifier retry and repaired, Hausa `11/11` + `translation_notice`).
+  - Live 6th-agent test (2 calls): 5 trusted Nigeria/rights outlets fetched; statutory agent refused cleanly;
+    separate news summary verified `[Web N]` honestly.
+  - Android `.\gradlew.bat testDebugUnitTest assembleDebug`: **BUILD SUCCESSFUL**.
+  - `saurara` emulator live checks: launch, online DeepSeek turn (1 call), NGOs tab, Settings offline toggle,
+    Robolexi intro/name flow, and offline hybrid search (`[Factsheet Section 28] • offline-hybrid`) all verified.
+  - Existing `drlca-rag` suites (`03`, `04`, `05` 214 asserts, `09_ops`, `audit_corpus`, `audit_fixed_text`): **ALL PASS**.
+- **Deviations / open notes:** Debug APK is `164.10 MB` (both `arm64-v8a` + `x86_64` debug ONNX libs + uncompressed
+  `63.4 MB` model) vs initial `55–85 MB` estimate; raw `**bold**` Markdown asterisks render literally in Compose chat
+  bubbles; `layer1-refusal-or-strict-floor` probe passes Layer 1 because it contains `"rights"` (Layer 2 refuses);
+  background `uvicorn` and `saurara` stopped cleanly.
+
+### 2026-12-22 (follow-up) — Branding, splash screen, watermark, About tab & GPU diagnosis
+
+- Added `core-splashscreen:1.0.1` + branded Robolexi launcher/splash icon (`ic_launcher_brand.png`), bundled
+  **JJMB Data Science Hub** logo above **Impact Mosaic** unity emblem, soft Streamlit wheelchair-basketball watermark
+  (`watermark_bg.jpg`, hidden automatically in High-Contrast mode, CC BY 4.0 credited), clearer `Step 1 — Select your
+  preferred language` onboarding across all 5 languages, and new **About** tab next to **Chat** (`AboutScreen.kt`) with
+  Jerry Zachary Bannister's bundled GitHub profile photo, bio, GitHub, Flutterwave, and email buttons.
+- `.\gradlew.bat testDebugUnitTest assembleDebug`: **BUILD SUCCESSFUL**; visually verified splash screen, About
+  collaboration card, About creator card, and `ui_b1.xml` intro nodes on `saurara`. (`04_chat_intro_branded.png` not
+  captured because `adb` dropped offline on the final tap.)
+- **Emulator slowness root cause verified:** `WHPX(10.0.22000)` is working, **but** emulator `37.3.10` rejected
+  `-gpu angle_d3d11` (invalid flag, fell back to `auto`) and Intel UHD Graphics 620 driver `31.0.101.2134` stops at
+  Vulkan `1.3.215` (below Android 17 emulator's `1.3.240` floor), forcing CPU `lavapipe`/`swiftshader` rendering
+  (boot `95.3s`). No files deleted and `app.py` untouched pending owner decisions on cleanup and Streamlit DeepSeek.
+
+### 2026-12-22 (cleanup & HTML Phone Mode) — +10.17 GB reclaimed, zero-emulator UI live
+
+- **Drive D cleanup (owner-authorized):** Removed `saurara.avd` (`9.7 GB` incl. `4.1 GB` snapshot), `saurara.ini`, and
+  Android build outputs (`mobile/app/build`, `build`, `.gradle`, `.kotlin`, generated `assets/vectorstore` and
+  `legal_v3.db`). Drive D free space rose **`2.57 GB → 12.74 GB` (`+10.17 GB`)**. Tracked Kotlin source stays intact.
+  (`app-debug.apk` inside `mobile/app/build/` was cleared before the owner noted to keep only the final build.)
+- **HTML Phone Mode (`proto_agents/static/index.html`):** Full phone-bezel web app served by FastAPI at
+  `http://127.0.0.1:8000/` with `/offline-bundle` (21 NGOs, DRAC first, 2,355 v3 chunks), zero CDN deps,
+  **Robolexi** cartoon speech bubbles, **JJMB** above **Impact Mosaic**, soft watermark (hidden in High-Contrast),
+  **About** tab next to **Chat** (Jerry's bundled GitHub photo + GitHub/Flutterwave/Email), 5-language onboarding +
+  optional name, 25/50-reply cap, explicit **Offline mode (limited features)** banner, and separate case-news box.
+- **Verified:** `proto_agents/test_proto.py` **ALL PASS**; Playwright visually inspected Chat intro, About tab, and
+  Offline Mode banner with **0 console errors** (after adding `[hidden] { display: none !important; }` and top-scroll
+  for onboarding). `uvicorn` left running at `http://127.0.0.1:8000/`.

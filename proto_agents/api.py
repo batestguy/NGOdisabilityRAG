@@ -5,10 +5,13 @@ Run locally on Drive D:
 """
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from langgraph.checkpoint.memory import MemorySaver
 
 from proto_agents import graph as graph_mod
@@ -32,6 +35,57 @@ app.add_middleware(
 
 _checkpointer = MemorySaver()
 _compiled_graph = graph_mod.build_graph(checkpointer=_checkpointer)
+
+_STATIC_DIR = Path(__file__).resolve().parent / "static"
+if _STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def phone_web_ui():
+    index_file = _STATIC_DIR / "index.html"
+    if not index_file.exists():
+        raise HTTPException(status_code=404, detail="HTML Phone Mode UI not found.")
+    return FileResponse(str(index_file), media_type="text/html")
+
+
+@app.get("/offline-bundle")
+def offline_bundle() -> dict[str, Any]:
+    """Serve verified NGOs + v3 law chunks so HTML Phone Mode works offline in-browser."""
+    df = tools.get_ngo_df()
+    with_banner = tools.ngo.with_helplines(df)
+    ngo_rows = [
+        NgoItem(
+            name=str(row.get("name") or ""),
+            disability_focus=str(row.get("disability_focus") or ""),
+            location=str(row.get("location") or ""),
+            phone=str(row.get("phone") or ""),
+            email=str(row.get("email") or ""),
+            website=str(row.get("website") or ""),
+            description=str(row.get("description") or ""),
+            is_helpline=(i < tools.ngo.N_HELPLINES),
+        ).model_dump()
+        for i, row in enumerate(with_banner.to_dict("records"))
+    ]
+    docs = tools.get_corpus_v3()
+    chunks = [
+        {
+            "doc_id": doc_id,
+            "ref": c.ref,
+            "tag": tools.retrieve.cite_tag(doc_id, c.ref),
+            "text": c.text,
+        }
+        for doc_id, doc_chunks in docs.items()
+        for c in doc_chunks
+    ]
+    return {
+        "helpline": tools.HELPLINE_INFO,
+        "legal_notice": tools.LEGAL_INFO_NOTICE,
+        "refusal_message": tools.rag.REFUSAL_MESSAGE,
+        "status_notes": tools.rag.DOC_STATUS_NOTES,
+        "ngos": ngo_rows,
+        "chunks": chunks,
+    }
 
 
 @app.get("/health", response_model=HealthResponse)
@@ -87,6 +141,8 @@ async def chat_endpoint(
     use_llm: bool | None = Form(default=None),
     plain_language: bool | None = Form(default=None),
     use_faiss: bool | None = Form(default=None),
+    language: str | None = Form(default=None),
+    user_name: str | None = Form(default=None),
     file: UploadFile | None = File(default=None),
 ) -> ChatResponse:
     ctype = (request.headers.get("content-type") or "").lower()
@@ -99,12 +155,17 @@ async def chat_endpoint(
         llm_flag = bool(body.get("use_llm", True))
         plain_flag = bool(body.get("plain_language", True))
         faiss_flag = bool(body.get("use_faiss", True))
+        lang_code = str(body.get("language") or "en")
+        uname = body.get("user_name")
+        uname_str = str(uname) if uname is not None else ""
     else:
         msg_text = message or ""
         tid = thread_id or "default"
         llm_flag = True if use_llm is None else bool(use_llm)
         plain_flag = True if plain_language is None else bool(plain_language)
         faiss_flag = True if use_faiss is None else bool(use_faiss)
+        lang_code = (language or "en").strip()
+        uname_str = (user_name or "").strip()
         if file is not None and file.filename:
             raw = await file.read()
             if len(raw) > multimodal.MAX_UPLOAD_BYTES:
@@ -132,6 +193,8 @@ async def chat_endpoint(
         use_llm=llm_flag,
         plain_language=plain_flag,
         use_faiss=faiss_flag,
+        language=lang_code,
+        user_name=uname_str,
     )
     return ChatResponse(**result)
 

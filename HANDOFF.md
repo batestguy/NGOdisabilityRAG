@@ -1,25 +1,70 @@
-# HANDOFF — start here (60 seconds, updated 2026-12-21)
+# HANDOFF — start here (60 seconds, updated 2026-12-22)
 
-> **■■ 2026-12-21: NEW PROTOTYPE BRANCH `proto/langgraph-mobile` (PAUSED AT PLAN + SCAFFOLD) ■■**
+> **■■ 2026-12-22: PROTOTYPE BRANCH `proto/langgraph-mobile` — BUILT, VERIFIED, COMMITTED & PUSHED ■■**
 >
-> **Branch:** `proto/langgraph-mobile` (cut from `phase11/h8a-accessregs` `ac50ec6`; `main` = `7e778b8` and Render live
-> site are **untouched**). Full playbook and copy-pasteable resume commands:
-> **`docs/phases/20_langgraph_multimodal_android_prototype.md`**.
-> * **What it plans:** (1) 5-node LangGraph multi-agent multimodal chatbot (`proto_agents/`) using **DeepSeek
->   `deepseek-flash`** (text + image verified live via `GET /models`, HTTP 200, **0 tokens spent**) on top of audited
->   `src/` + a **local FAISS vector DB** (FastEmbed `BAAI/bge-small-en-v1.5`, hybrid RRF with `PerDocRetriever`), and
->   (2) a native **Kotlin + Jetpack Compose** installable Android APK (`mobile/`, `ng.drlca.mobile`) tested on Drive D's
->   `saurara` AVD (`D:\Android\Sdk`, JBR 25 at `D:\Android\android-studio\jbr`, Gradle `9.8.2`, AGP `9.4.1`).
-> * **Drive D install rule (owner, 2026-12-21):** all new prototype tools/venvs/caches/vector DB/Android files stay
->   inside `D:\NGORAG` (`.venv-proto/`, `.cache/`, `proto_agents/vectorstore/`, `mobile/` — all gitignored).
-> * **On-device vector DB bundled (owner, 2026-12-21):** the Android APK will also bundle offline hybrid search
->   (`legal_v3.db` SQLite FTS5 + `embeddings_v3.f32` 3.62 MB + quantized `model_optimized.onnx` via
->   `onnxruntime-android:1.32.0`, ~55–85 MB APK, assets gitignored) so semantic legal search works 100% offline.
-> * **Paused per owner request:** 13 `proto_agents/` files + 7 tracked `mobile/` Gradle skeleton files are scaffolded
->   (**untested, not yet run**). Background pip install into `D:\NGORAG\.venv-proto` was cancelled cleanly mid-install.
-> * **Next session resume:** start at **Step A** of `docs/phases/20_langgraph_multimodal_android_prototype.md`
->   (finish `.venv-proto`, build FAISS index, export mobile assets, run `test_proto.py`, bounded live smoke, finish
->   Kotlin UI, build APK, verify on `saurara`).
+> **Branch:** `proto/langgraph-mobile` (`origin/proto/langgraph-mobile`; `main` = `7e778b8`, Render live site,
+> `src/`, `app.py`, `data/`, and `C:\conda-envs\drlca-rag` remain **untouched**). Pushing this branch does
+> **not** deploy Render. Full results: **`docs/phases/20_langgraph_multimodal_android_prototype.md`**.
+>
+> * **Default test UI — HTML Phone Mode (owner decision 2026-12-22):**
+>   * The Android emulator (`saurara`, `9.7 GB`) and Android build outputs were deleted, reclaiming **`+10.17 GB`**
+>     (Drive D now **`12.74 GB` free**). Root cause of emulator slowness: Intel UHD 620 Vulkan `1.3.215` is below
+>     the Android 17 emulator's required `1.3.240`, forcing CPU software rendering.
+>   * All day-to-day UI/chat testing now uses **HTML Phone Mode** (`proto_agents/static/index.html`,
+>     `/offline-bundle`, phone-frame + Wide View toggle, verified in Playwright with 0 console errors).
+>   * **One-command start for next session:**
+>     `$env:FASTEMBED_CACHE_PATH = "D:\NGORAG\.cache\fastembed"; D:\NGORAG\.venv-proto\Scripts\python.exe -m uvicorn proto_agents.api:app --host 0.0.0.0 --port 8000`
+>     then open **`http://127.0.0.1:8000/`**.
+>
+> * **Final Android APK rule (owner decision 2026-12-22):**
+>   * Tracked Kotlin source (`mobile/`) remains intact. When ready to install on a real phone, build **ONE** clean
+>     phone-only APK (`arm64-v8a`), save that single final APK outside `mobile/app/build/`, and clear temporary
+>     Gradle/build folders immediately so Drive D stays free.
+>
+> * **Locked product & UI decisions (in both HTML Phone Mode & `mobile/`):**
+>   * **Robolexi:** Female Nigerian lawyer caricature (curled white wig, white bands, green-white-green inner wear,
+>     black gown), `"Robolexi"` name label attached below portrait, cartoon speech bubbles, deterministic self-intro
+>     at start.
+>   * **Onboarding & guardrails:** Deterministic **Step 1 — Select your preferred language** (`EN / PCM / HA / IG / YO`)
+>     + **Step 2** optional privacy-safe name (`_clean_user_name()` anti-prompt-injection filter, never persisted to
+>     disk, with *"Skip / Stay anonymous"*); never blocks typing directly. Visible `Clear` button + 25-reply soft
+>     reminder + 50-reply hard cap with `Copy last answer`. Explicit green Online / amber **Offline mode (limited
+>     features)** banner.
+>   * **Branding & About tab:** **JJMB Data Science Hub** logo placed **ABOVE** **Impact Mosaic** Nigeria disability
+>     unity emblem (collaboration). Soft Streamlit wheelchair-basketball watermark (`Onwuka Glory, Wikimedia Commons,
+>     CC BY 4.0`, automatically hidden in High-Contrast mode). **About** tab placed right next to **Chat**
+>     (`Chat | About | Help & NGOs | Settings`) featuring **Jerry Zachary Bannister** (bundled GitHub `@batestguy`
+>     photo, *"Wheelchair user • Statistician, Data Scientist & ML Builder"*, *"Built to assist disabled Nigerians"*),
+>     links to GitHub (`https://github.com/batestguy`), Flutterwave (`https://flutterwave.com/donate/gmyzcbwwzafs`),
+>     and email (`batesthommie@gmail.com`).
+>   * **Helpline invariant:** DRAC Toll-Free `08000-3000-100` ONLY, pinned on top; removed WhatsApp `08000-3000-10`
+>     absent everywhere.
+>
+> * **Backend (6-node LangGraph + DeepSeek `deepseek-flash`):**
+>   * Drive D isolated Python env (`D:\NGORAG\.venv-proto`) + local **FAISS** index (2,355 corpus v3 chunks, `dim=384`,
+>     `sha=1f1f8c083a24…`; `[Act cl. 29]` cosine `0.6650`; direct ONNX vs FastEmbed cosine `1.0`).
+>   * Intake + Supervisor + Legal Agent (5 languages `en/pcm/ha/ig/yo` with verbatim English citation tags & honest
+>     AI-translation notice) + NGO Agent (DRAC `08000-3000-100` first) + separate **$0 Google News RSS Recent Cases
+>     & News Agent** (`proto_agents/case_news.py`, Africa/Nigeria disability rulings, strictly isolated from statutory
+>     answer, mechanical `[Web N]` fail-closed verifier) + Safety & Citation Verifier.
+>
+> * **Verified checks:** `proto_agents/test_proto.py` ALL PASS (0 API calls); `smoke_deepseek.py --live-deepseek` PASS
+>   (6 calls incl. live vision repair retry & Hausa); live 6th-agent test PASS (2 calls, 5 trusted outlets, statutory
+>   agent cleanly refused); Playwright HTML Phone Mode check PASS (0 console errors); earlier Android unit tests +
+>   live `saurara` emulator online & offline (`offline-hybrid` / portable SQLite keyword fallback + ONNX Runtime
+>   `1.32.0`) checks PASS; all 6 existing `drlca-rag` suites PASS.
+>
+> * **Open next steps / decisions after clearing context:**
+>   1. **Streamlit + DeepSeek decision (owner):** Live Render site (`app.py`) must remain $0/month (Gemini free tier)
+>      — decide whether DeepSeek on Streamlit should be local-only or password-protected/daily-capped opt-in.
+>   2. **HTML Phone Mode polish:** Gather owner's live clicks/feedback on `http://127.0.0.1:8000/` before freezing
+>      the final UI.
+>   3. **Single final phone-only APK:** Sync any HTML tweaks back to `mobile/` (plus render `**bold**` cleanly in
+>      `ChatScreen.kt`), build one phone-only APK (`arm64-v8a`), save it outside `mobile/app/build/`, and delete
+>      `mobile/app/build/`.
+>   4. **Remaining unproven checks:** Live DeepSeek turns in Pidgin/Igbo/Yorùbá, native-speaker translation review,
+>      and physical Android phone install/test.
+>
 > * Existing `2026-10-25` H8 / H6-S / H7 items remain active below.
 
 ---

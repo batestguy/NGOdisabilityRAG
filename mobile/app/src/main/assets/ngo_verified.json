@@ -1,0 +1,219 @@
+{
+ "helpline": {
+  "name": "DRAC Toll-Free (National Helpline)",
+  "phone": "08000-3000-100"
+ },
+ "count": 21,
+ "ngos": [
+  {
+   "name": "DRAC Toll-Free (National Helpline)",
+   "disability_focus": "national helpline",
+   "location": "Nigeria (national)",
+   "phone": "08000-3000-100",
+   "email": "",
+   "website": "",
+   "description": "National disability helpline -- always listed first.",
+   "is_helpline": true
+  },
+  {
+   "name": "Disability Rights Advocacy Center (DRAC)",
+   "disability_focus": "all disabilities",
+   "location": "Abuja (national helpline)",
+   "phone": "08000-3000-100",
+   "email": "info@drac-ng.org",
+   "website": "https://drac-ng.org",
+   "description": "Operates the national disability helpline (toll-free); legal aid and rights advocacy.",
+   "is_helpline": false
+  },
+  {
+   "name": "Joint National Association of Persons with Disabilities (JONAPWD)",
+   "disability_focus": "all disabilities",
+   "location": "Abuja (national, state chapters)",
+   "phone": "+234-(0)9063322622; 09115970958",
+   "email": "info@jonapwd.org",
+   "website": "https://www.jonapwd.org",
+   "description": "Umbrella body of disability clusters across Nigeria; policy advocacy and member referrals.",
+   "is_helpline": false
+  },
+  {
+   "name": "Centre for Citizens with Disabilities (CCD)",
+   "disability_focus": "all disabilities",
+   "location": "Lagos (national advocacy)",
+   "phone": "+234 (0) 815 720 5555; toll-free 0800 2236 443",
+   "email": "info@ccdnigeria.org",
+   "website": "https://ccdnigeria.org",
+   "description": "Research, civic participation and inclusive-governance programmes for PWDs.",
+   "is_helpline": false
+  },
+  {
+   "name": "TAF Africa (The Albino Foundation)",
+   "disability_focus": "albinism; visual impairment",
+   "location": "Abuja (nationwide programmes)",
+   "phone": "0806 673 1702; 0806 789 8481",
+   "email": "info@tafafrica.co",
+   "website": "https://tafafrica.co",
+   "description": "Albinism support, disability-inclusive democracy, publishes accessible civic materials.",
+   "is_helpline": false
+  },
+  {
+   "name": "Nigerian Association of the Blind (NAB)",
+   "disability_focus": "visual impairment",
+   "location": "Lagos (state chapters)",
+   "phone": "+2348038078210; +2348026615415; +2348080502407",
+   "email": "info@nigeriaassociationoftheblind.org",
+   "website": "https://nigeriaassociationoftheblind.org",
+   "description": "Membership association for blind persons; rehabilitation referrals and advocacy.",
+   "is_helpline": false
+  },
+  {
+   "name": "Nigerian National Association of the Deaf (NNAD)",
+   "disability_focus": "hearing impairment",
+   "location": "Abuja (state chapters)",
+   "phone": "+2348030820991 (SMS/WhatsApp only)",
+   "email": "nnadeaf@nnadeafhq.org",
+   "website": "https://nnadeafhq.org",
+   "description": "Deaf community association; sign-language promotion and member support.",
+   "is_helpline": false
+  },
+  {
+   "name": "Irede Foundation",
+   "disability_focus": "limb loss; physical disability",
+   "location": "Lagos (nationwide outreach)",
+   "phone": "+2347003106060",
+   "email": "info@theiredefoundation.org",
+   "website": "https://theiredefoundation.org",
+   "description": "Free prosthetic limbs for children; mobility and inclusion support.",
+   "is_helpline": false
+  },
+  {
+   "name": "Down Syndrome Foundation Nigeria",
+   "disability_focus": "intellectual disability (Down syndrome)",
+   "location": "Lagos",
+   "phone": "+234-803-228-5545; +234-913-712-1182",
+   "email": "Hello@downsyndrome.org.ng",
+   "website": "https://downsyndrome.org.ng",
+   "description": "Early intervention, schooling support and family resources for Down syndrome.",
+   "is_helpline": false
+  },
+  {
+   "name": "Spinal Cord Injuries Association of Nigeria (SCIAN)",
+   "disability_focus": "physical disability (spinal cord injury)",
+   "location": "Lagos (state chapters)",
+   "phone": "08072914207",
+   "email": "scian@scianigeria.com",
+   "website": "https://scianigeria.com",
+   "description": "Peer support, rehabilitation referrals and advocacy for spinal cord injury survivors.",
+   "is_helpline": false
+  },
+  {
+   "name": "Mentally Aware Nigeria Initiative (MANI)",
+   "disability_focus": "mental health; psychosocial disability",
+   "location": "Lagos (online + onsite)",
+   "phone": "08091116264; 08111680686; crisis WhatsApp wa.me/2349168417413",
+   "email": "info@mentallyaware.org",
+   "website": "https://mentallyaware.org",
+   "description": "Mental-health helpline, counselling referrals and anti-stigma programmes.",
+   "is_helpline": false
+  },
+  {
+   "name": "Cedar Foundation for Disability",
+   "disability_focus": "all disabilities; children with disabilities and young people",
+   "location": "Maiduguri, Borno State",
+   "phone": "+234 8102501720; complaints & support 09016046803/08103977274",
+   "email": "support@cedarfoundationfordisability.org",
+   "website": "",
+   "description": "Maiduguri non-profit for persons with disabilities: inclusive education, protection and livelihoods programmes.",
+   "is_helpline": false
+  },
+  {
+   "name": "KF Place Foundation",
+   "disability_focus": "children with disabilities and special needs (developmental, learning)",
+   "location": "Kano, Kano State",
+   "phone": "+2348037002298",
+   "email": "",
+   "website": "https://kfplacefoundation.org",
+   "description": "Special needs education, therapy and rehabilitation centre for children with disabilities in Kano.",
+   "is_helpline": false
+  },
+  {
+   "name": "National Commission for Persons with Disabilities (NCPWD)",
+   "disability_focus": "all disabilities",
+   "location": "Abuja (federal agency, national)",
+   "phone": "+234 803 254 2453; +234 705 427 3161",
+   "email": "info@ncpwd.gov.ng",
+   "website": "https://ncpwd.gov.ng",
+   "description": "Federal government agency for the rights, welfare and inclusion of persons with disabilities.",
+   "is_helpline": false
+  },
+  {
+   "name": "CP Center (Cerebral Palsy Centre, Lagos)",
+   "disability_focus": "cerebral palsy (physical and developmental)",
+   "location": "Lakowe, Ibeju-Lekki, Lagos State",
+   "phone": "(+234) (0)8033482792; (+234) (0)8035843497",
+   "email": "info@cpcenter.com.ng",
+   "website": "https://cpcenter.com.ng",
+   "description": "Care and support for children with severe cerebral palsy and their families.",
+   "is_helpline": false
+  },
+  {
+   "name": "Patrick Speech and Language Centre (PSLC)",
+   "disability_focus": "autism, speech and language (developmental)",
+   "location": "Ikeja GRA and Lekki Phase 1, Lagos State",
+   "phone": "+234 818 012 7108; +234 906 845 4352; 07030705902",
+   "email": "info@pslcautism-ng.org",
+   "website": "https://pslcautism-ng.org",
+   "description": "Autism, speech and language therapy and special needs services; branches in Ikeja and Lekki.",
+   "is_helpline": false
+  },
+  {
+   "name": "FACICP Disability Plus",
+   "disability_focus": "all disabilities, especially women and girls with disabilities",
+   "location": "Uyo, Akwa Ibom State (also an Abuja office)",
+   "phone": "08037253547; 08025213601",
+   "email": "info@facicp.org",
+   "website": "https://facicp.org",
+   "description": "NGO founded 2000: training and advocacy for women and girls with disabilities.",
+   "is_helpline": false
+  },
+  {
+   "name": "Network for the Advancement of People with Visible Disabilities (NAPVID)",
+   "disability_focus": "physical disability; visible disabilities",
+   "location": "Benin City, Edo State",
+   "phone": "+2348036009634; +2349136073671",
+   "email": "info@Napvid.org",
+   "website": "https://www.napvid.org",
+   "description": "Rehabilitation, economic empowerment and social inclusion of people with visible disabilities.",
+   "is_helpline": false
+  },
+  {
+   "name": "OLG Autism Foundation (Owerri Centre)",
+   "disability_focus": "autism; special needs (developmental)",
+   "location": "Owerri, Imo State",
+   "phone": "08033650369 (Owerri centre); 0803 425 6471; 0803 056 4409; 08175722911",
+   "email": "info@olgautismnigeria.org.ng",
+   "website": "https://olgautismnigeria.org.ng",
+   "description": "Autism and special-needs therapy; Owerri centre since 2015 (other centres in Abuja and Port Harcourt).",
+   "is_helpline": false
+  },
+  {
+   "name": "Nene's Centre for Special and Exceptional Kids",
+   "disability_focus": "autism; ADHD and neuro-developmental disabilities; cerebral palsy",
+   "location": "Okigwe Road, Owerri, Imo State",
+   "phone": "+234-902-476-3580; +234-704-229-2304",
+   "email": "info@nenescentre.org",
+   "website": "https://nenescentre.org",
+   "description": "Special education and therapy for children with autism, ADHD and other developmental disabilities.",
+   "is_helpline": false
+  },
+  {
+   "name": "Benola Cerebral Palsy Initiative",
+   "disability_focus": "cerebral palsy (physical and developmental)",
+   "location": "Lekki, Lagos State",
+   "phone": "+23481 7097 3349",
+   "email": "",
+   "website": "https://benola.org",
+   "description": "Family-oriented initiative supporting people with cerebral palsy and their families.",
+   "is_helpline": false
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-"""Bounded live smoke test against DeepSeek (deepseek-flash) — STRICTLY capped at 3 calls.
+"""Bounded live smoke test against DeepSeek (deepseek-flash).
 
 Requires --live-deepseek flag. Uses DEEPSEEK_API_KEY from environment.
 Run with:
@@ -94,6 +94,30 @@ def main() -> None:
     print(f"Citations: {r3['cite_check']} | Warning: {r3['cite_warning']}")
     print(f"Answer:\n{r3['answer']}")
     print("Trace:", [f"{t['agent']}:{t['status']}" for t in r3["agent_trace"]])
+
+    # Call 4: Multilingual Hausa turn (supervisor keyword extraction + cited Hausa reply)
+    q4 = "Mai aiki na ya ki dauka na aiki saboda makanta. Menene hakki na a dokar Najeriya?"
+    r4 = graph_mod.run_turn(
+        g,
+        q4,
+        thread_id="smoke-ha",
+        use_llm=True,
+        plain_language=True,
+        use_faiss=True,
+        language="ha",
+    )
+    total_calls += r4["usage"].get("calls", 0)
+    print(f"\n=== CALL 4 (Hausa multilingual) | calls={r4['usage'].get('calls')} | tokens={r4['usage']} ===")
+    print(f"Route: {r4['route']} | Helpline first: {r4['ngos'][0]['phone']}")
+    print(f"Translation notice: {r4['translation_notice']}")
+    print(f"Citations: {r4['cite_check']} | Warning: {r4['cite_warning']}")
+    print(f"Answer:\n{r4['answer']}")
+    print("Trace:", [f"{t['agent']}:{t['status']}" for t in r4["agent_trace"]])
+    assert r4["ngos"][0]["phone"] == "08000-3000-100"
+    assert r4["language"] == "ha"
+    if r4["answer"] is not None:
+        assert r4["translation_notice"] is not None
+        assert all(c["number_ok"] for c in r4["cite_check"])
 
     print(f"\nDONE — total DeepSeek LLM calls made: {total_calls}")
 

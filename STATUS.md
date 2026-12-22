@@ -1,4 +1,4 @@
-# STATUS — current state (updated 2026-12-21)
+# STATUS — current state (updated 2026-12-22)
 
 Current state only. Replace lines; do not append history. Dated history to 2026-10-22:
 `docs/history/status_history.md`. Phase records: `docs/phases/`. Narrative: `LEARNING_JOURNAL.md`.
@@ -56,12 +56,24 @@ Current state only. Replace lines; do not append history. Dated history to 2026-
 - **Deferred:** NGO directory growth past 20 (no Facebook route). Old owner items (demo GIF encode, LinkedIn) are in `docs/history/status_history.md`; still wanted?
 - **Small:** NVDA listen-through of radio + skip link · best-practice `heading-order` (H1 → H3) ·
   Cedar RECHECK · Streamlit 1.66 bump (`aria-expanded` migration).
-- **Planned prototype (2026-12-21, paused at plan + scaffold, untested): `proto/langgraph-mobile`** —
-  `docs/phases/20_langgraph_multimodal_android_prototype.md`. 5-node LangGraph multi-agent multimodal backend
-  (`proto_agents/`, DeepSeek `deepseek-flash` verified live with text+image, 0 calls spent) + local FAISS hybrid RAG
-  (FastEmbed `BAAI/bge-small-en-v1.5`, Drive D workspace-local) + native Kotlin/Compose Android APK (`mobile/`, Drive D
-  `saurara` emulator) with bundled **on-device SQLite FTS5 + ONNX vector search** (~55–85 MB APK, instant offline). Live
-  `main` and `C:\conda-envs\drlca-rag` untouched; resume at Step A of playbook 20.
+- **Prototype built & verified on `proto/langgraph-mobile` (2026-12-22, pushed to `origin/proto/langgraph-mobile` — live `main` untouched):**
+  `docs/phases/20_langgraph_multimodal_android_prototype.md`. **Robolexi** (6-node LangGraph multi-agent multimodal
+  backend + **DeepSeek `deepseek-flash`** + separate $0 Google News RSS **Recent Cases & News Agent** for Nigeria/Africa)
+  + native Kotlin/Compose Android app (`mobile/` — earlier `164.10 MB` debug APK verified on `saurara` then cleared
+  during Drive D cleanup; final phone-only `arm64-v8a` APK will be built and saved outside `mobile/app/build/` once
+  HTML Phone Mode tweaks settle). Features:
+  deterministic language-first intro (`EN/PCM/HA/IG/YO`), optional privacy-safe name with Skip, **Robolexi** lawyer
+  caricature + cartoon speech bubbles, branded Robolexi splash/launcher icon, **JJMB Data Science Hub** above
+  **Impact Mosaic** collaboration branding, soft Streamlit watermark (hidden in High-Contrast mode), **About** tab next
+  to Chat (Jerry Zachary Bannister GitHub photo, bio, GitHub/Flutterwave/Email links, CC BY 4.0 credit), clearer
+  language-selection prompt, explicit **Offline mode (limited features)** banner, 25/50-reply chat cap + Clear button,
+  and **100% offline hybrid search** (portable SQLite keyword fallback + on-device ONNX Runtime verified live on
+  `saurara` returning `offline-hybrid`). **Switched to HTML Phone Mode (2026-12-22):** `proto_agents/static/index.html`
+  served at `http://127.0.0.1:8000/` (zero emulator, instant reload, phone-frame + Wide View toggle, offline bundle
+  at `/offline-bundle`, verified in Playwright with 0 console errors). **Drive D reclaimed:** deleted `saurara` AVD
+  (`9.7 GB` incl. `4.1 GB` snapshot) + Android build outputs (`2.57 GB → 12.74 GB free`, `+10.17 GB`). Tracked Kotlin
+  source intact. All `proto_agents/test_proto.py` checks, Android unit tests, live DeepSeek smoke, and all 6 existing
+  `drlca-rag` suites PASS.
 - **Unmerged branches:** `phase11/h8a-sources` (dossier + Regs PDF + H9 playbook), `phase11/h8a-accessregs` (built on it;
   + H8a.1 questions + H8a.2 v3 corpus), and `proto/langgraph-mobile` (built on `phase11/h8a-accessregs`; prototype plan
   + scaffold). All pushed; merging `main` redeploys, so keep prototype separate.
