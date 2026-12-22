@@ -3880,3 +3880,22 @@ every press.** My check verified the *state*. It never verified the *focus*. Les
   `proto_agents/test_proto.py` ALL PASS (0 paid API calls). Live Streamlit at `http://127.0.0.1:8501/` passed
   Playwright checks (English Chat, Hausa Help & NGOs with 21 orgs + fixed `tel:` links, Hausa About & Support) with
   **0 console errors**. `main` and Render untouched.
+
+### 2026-12-22 (Final `arm64-v8a` APK + shared `i18n.json` + release prep) — `proto/langgraph-mobile`
+
+- **Portrait v2 retry:** `image-generator` returned HTTP 503 (`No capacity available for model gemini-nano-banana-3`),
+  so the build keeps the approved existing Robolexi portrait.
+- **Self-contained `i18n.json`:** copied `proto_agents/static/i18n.json` → `static/i18n.json` (checked first by
+  `src/ui_i18n.py`) and `mobile/app/src/main/assets/i18n.json` (validated in `export_mobile_assets.py`). Added
+  `releases/` to `.gitignore`.
+- **Android `mobile/` UX sync (`versionName 1.0.0`, `arm64-v8a` only):** full-screen 7 s white studio splash
+  (`JJMB` above `Impact Mosaic`), full-screen Step 1 Language + Step 2 Optional Name onboarding (no bottom tabs or
+  composer until done), returning-user confirmation saved device-only (`SharedPreferences`, conversations memory-only),
+  `I18n.kt` loaded from `assets/i18n.json` (`111` UI keys + `21` NGO translations, org names/phones verbatim),
+  `firstDialablePhone()` multi-number `tel:` fix, active-language pill + `New chat` inside Chat (keeps language &
+  name), *"Browse Help & NGOs"* greeting button, `parseBoldAnnotatedString()` rendering `**bold**` cleanly, and
+  localized `AboutScreen` / `NgoDirectoryScreen` / `SettingsScreen`.
+- **Verified:** `export_mobile_assets.py` OK, `.\gradlew.bat testDebugUnitTest assembleDebug` **BUILD SUCCESSFUL**
+  (APK ZIP check: `arm64-v8a` only, zero `x86_64`), saved at `D:\NGORAG\releases\Robolexi-phone-arm64.apk`
+  (**`121.54 MB`**, down from `164.10 MB`). `proto_agents/test_proto.py` ALL PASS (0 API calls) and all 6
+  `drlca-rag` suites PASS. Gradle daemon stopped cleanly.

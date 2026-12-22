@@ -60,4 +60,5 @@ mobile/.gradle/
 mobile/local.properties
 mobile/app/build/
 mobile/build/
+releases/
 *.apk

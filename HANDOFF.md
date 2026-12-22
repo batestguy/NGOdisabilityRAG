@@ -75,11 +75,28 @@
 >   * **Added:** stdlib-only DeepSeek (`deepseek-flash`) alongside Gemini free tier in `src/rag.py` (zero new pip packages; `C:\conda-envs\drlca-rag` untouched), server-wide daily cap (`DRLCA_DEEPSEEK_DAILY_CAP`, default `100`), 5 languages (`en/pcm/ha/ig/yo`) + all 21 NGOs translated via `translate_ngo_row()` (org names & phones verbatim), 3 tabs (`Chat | Help & NGOs | About & Support`), `✚ New chat` inside Chat, Robolexi welcome card + **JJMB** above **Impact Mosaic** + Jerry's photo & links, and a **10-chat session limit** (`DRLCA_FREE_CHAT_LIMIT`, default `10`) prompting **Flutterwave** support (`https://flutterwave.com/donate/gmyzcbwwzafs`) with optional `DRLCA_SUPPORTER_CODE` unlock.
 >   * **Verified:** all 6 `drlca-rag` suites PASS (`test_phase05` **`219` asserts**), `proto_agents/test_proto.py` ALL PASS (0 paid API calls), Playwright live Streamlit check **0 console errors**.
 >
-> * **Open next steps / decisions after clearing context:**
->   1. **Robolexi portrait v2 (owner request):** image-generator hit HTTP 503 capacity error on 2026-12-22; retry once capacity returns (or owner provides artwork) for dark-skinned Nigerian female barrister with long flowing black hair, soft-glam makeup, white barrister wig + bands, black gown, green-white-green inner wear (*Iwájú*-inspired).
->   2. **Live test & polish:** Owner reviews both `http://127.0.0.1:8000/` (phone view) and `http://127.0.0.1:8501/` (Streamlit web app); decide whether/when to set `DRLCA_SUPPORTER_CODE` and `DRLCA_DEEPSEEK_DAILY_CAP` before any public deploy.
->   3. **Single final phone-only APK:** Sync HTML tweaks (and v2 Robolexi portrait) back to `mobile/` (plus render `**bold**` cleanly in `ChatScreen.kt`), build one phone-only APK (`arm64-v8a`), save it outside `mobile/app/build/`, and delete `mobile/app/build/`.
->   4. **Remaining unproven checks:** Live DeepSeek turns in Pidgin/Igbo/Yorùbá, native-speaker translation review, and physical Android phone install/test.
+> * **Final phone-only Android APK built & saved (2026-12-22):**
+>   * Synced full HTML Phone Mode UX into `mobile/`: 7 s white studio splash (`JJMB` above `Impact Mosaic`),
+>     full-screen first-run onboarding (`EN/PCM/HA/IG/YO` + optional name), returning-user confirmation saved
+>     device-only (`SharedPreferences`), shared `assets/i18n.json` (`111` UI keys + `21` NGO translations, org
+>     names & phones verbatim), active-language pill + `New chat` inside Chat (keeps language & name),
+>     *"Browse Help & NGOs"* greeting button, clean `**bold**` rendering, multi-number `tel:` fix
+>     (`firstDialablePhone()`), and `arm64-v8a` phone-only packaging (`versionName = 1.0.0`).
+>   * **Saved install file (gitignored):** `D:\NGORAG\releases\Robolexi-phone-arm64.apk` (**`121.54 MB`**,
+>     `arm64-v8a` only — down from `164.10 MB`; bundles offline SQLite FTS5 + ONNX `bge-small-en-v1.5`
+>     search + 21 verified NGOs + 5-language `i18n.json`).
+>   * **Portrait v2 retry:** `image-generator` returned HTTP 503 capacity error again on 2026-12-22, so the
+>     build uses the existing approved Robolexi portrait.
+>
+> * **Open next steps:**
+>   1. **Physical Android phone test:** copy `D:\NGORAG\releases\Robolexi-phone-arm64.apk` onto a phone and verify
+>      install, offline hybrid search, camera/mic voice packs, and TalkBack.
+>   2. **Live Streamlit `main` release:** Streamlit polish + 5 languages + 21 NGO translations + DeepSeek +
+>      10-chat Flutterwave gate ported to `main` (keeping corpus v2 on `main` until Accessibility Regulations
+>      2023 clears its final AI check). Set `DEEPSEEK_API_KEY` and optional `DRLCA_SUPPORTER_CODE` on Render if
+>      enabling DeepSeek live.
+>   3. **Remaining unproven checks:** live DeepSeek turns in Pidgin/Igbo/Yorùbá, native-speaker translation
+>      review, and retrying Robolexi portrait v2 when image capacity returns.
 >
 > * Existing `2026-10-25` H8 / H6-S / H7 items remain active below.
 

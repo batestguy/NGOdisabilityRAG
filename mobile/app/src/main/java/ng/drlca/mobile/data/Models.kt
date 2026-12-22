@@ -18,8 +18,10 @@ enum class ConnectionMode {
 }
 
 enum class OnboardingStep {
+    SPLASH,
     PICK_LANGUAGE,
     PICK_NAME,
+    RETURNING,
     DONE
 }
 

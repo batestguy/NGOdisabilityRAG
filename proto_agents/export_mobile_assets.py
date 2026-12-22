@@ -257,6 +257,21 @@ def export_assets() -> None:
     print(f"Exported {ngo_path.name}: {len(ngo_rows)} rows, {ngo_path.stat().st_size / 1024:.1f} KB")
     print(f"Exported {corpus_path.name}: {len(chunks)} chunks, {corpus_path.stat().st_size / 1024:.1f} KB")
 
+    # 2b. Shared 5-language UI + 21-NGO translation bundle (committed asset)
+    i18n_src = ROOT / "proto_agents" / "static" / "i18n.json"
+    i18n_data = json.loads(i18n_src.read_text(encoding="utf-8"))
+    for code in ("en", "pcm", "ha", "ig", "yo"):
+        assert code in i18n_data.get("ui", {}), f"Missing UI language '{code}' in i18n.json"
+    ngos_tr = i18n_data.get("ngos", {})
+    missing_ngos = [r["name"] for r in ngo_rows if r["name"] not in ngos_tr]
+    assert not missing_ngos, f"Missing NGO translations in i18n.json: {missing_ngos}"
+    i18n_dest = ASSETS_DIR / "i18n.json"
+    shutil.copy2(i18n_src, i18n_dest)
+    print(
+        f"Exported {i18n_dest.name}: 5 langs, {len(ngos_tr)} NGOs, "
+        f"{i18n_dest.stat().st_size / 1024:.1f} KB"
+    )
+
     # 3. Gitignored on-device hybrid RAG bundle (SQLite FTS5 + ONNX vectors)
     _export_onnx_vector_bundle()
 

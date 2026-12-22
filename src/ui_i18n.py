@@ -247,8 +247,9 @@ LEGAL_INFO_NOTICE_PCM = (
 
 # Lazy-loaded NGO translation table shared with HTML Phone Mode (read-only).
 _NGO_TR_CACHE: dict | None = None
-_I18N_JSON_PATH = (
-    Path(__file__).resolve().parent.parent / "proto_agents" / "static" / "i18n.json"
+_I18N_JSON_PATHS = (
+    Path(__file__).resolve().parent.parent / "static" / "i18n.json",
+    Path(__file__).resolve().parent.parent / "proto_agents" / "static" / "i18n.json",
 )
 
 
@@ -256,12 +257,17 @@ def _load_ngo_translations() -> dict:
     global _NGO_TR_CACHE
     if _NGO_TR_CACHE is not None:
         return _NGO_TR_CACHE
-    try:
-        data = json.loads(_I18N_JSON_PATH.read_text(encoding="utf-8"))
-        ngos = data.get("ngos")
-        _NGO_TR_CACHE = ngos if isinstance(ngos, dict) else {}
-    except Exception:
-        _NGO_TR_CACHE = {}
+    for path in _I18N_JSON_PATHS:
+        try:
+            if path.is_file():
+                data = json.loads(path.read_text(encoding="utf-8"))
+                ngos = data.get("ngos")
+                if isinstance(ngos, dict):
+                    _NGO_TR_CACHE = ngos
+                    return _NGO_TR_CACHE
+        except Exception:
+            continue
+    _NGO_TR_CACHE = {}
     return _NGO_TR_CACHE
 
 

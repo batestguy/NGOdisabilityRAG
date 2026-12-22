@@ -82,11 +82,15 @@ Current state only. Replace lines; do not append history. Dated history to 2026-
   `✚ New chat` in Chat + **JJMB** above **Impact Mosaic** + Jerry photo/links + **10-chat limit** with Flutterwave
   donation link (`https://flutterwave.com/donate/gmyzcbwwzafs`) and optional `DRLCA_SUPPORTER_CODE`; running at
   `http://127.0.0.1:8501/`. All 6 `drlca-rag` suites PASS (`test_phase05` `219` asserts), Playwright **0 console
-  errors**. Next: owner review, retry v2 Robolexi portrait when image server frees up, sync to `mobile/`, then build
-  one phone-only `arm64-v8a` APK. **Drive D reclaimed:** deleted `saurara` AVD
-  (`9.7 GB` incl. `4.1 GB` snapshot) + Android build outputs (`2.57 GB → 12.74 GB free`, `+10.17 GB`). Tracked Kotlin
-  source intact. All `proto_agents/test_proto.py` checks, Android unit tests, live DeepSeek smoke, and all 6 existing
-  `drlca-rag` suites PASS.
+  errors**. **Final phone-only APK built (2026-12-22):** synced splash/onboarding/returning flow, shared
+  `i18n.json` (`111` keys + `21` NGOs), `New chat` & active-language pill in Chat, *"Browse Help & NGOs"* CTA,
+  `**bold**` rendering, and multi-number `tel:` fix into `mobile/`; built `arm64-v8a` only (`versionName 1.0.0`);
+  `testDebugUnitTest` + `assembleDebug` PASS; saved outside build dir at
+  `D:\NGORAG\releases\Robolexi-phone-arm64.apk` (**`121.54 MB`**, gitignored; down from `164.10 MB`).
+  Portrait v2 generator hit HTTP 503 again, so the approved existing portrait was used. `proto_agents/test_proto.py`
+  and all 6 `drlca-rag` suites PASS. **Drive D reclaimed earlier:** deleted `saurara` AVD (`9.7 GB`) + Android
+  build outputs (`2.57 GB → 12.74 GB free`, `+10.17 GB`). Next: publish Streamlit polish (corpus v2) to `main`,
+  clean up temp/cache folders on C/D, and test APK on a physical phone.
 - **Unmerged branches:** `phase11/h8a-sources` (dossier + Regs PDF + H9 playbook), `phase11/h8a-accessregs` (built on it;
   + H8a.1 questions + H8a.2 v3 corpus), and `proto/langgraph-mobile` (built on `phase11/h8a-accessregs`; prototype plan
   + scaffold). All pushed; merging `main` redeploys, so keep prototype separate.

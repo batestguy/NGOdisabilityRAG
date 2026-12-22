@@ -17,6 +17,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -48,7 +49,7 @@ fun SettingsScreen(
     healthStatus: HealthStatus?,
     isTesting: Boolean,
     onTestConnection: () -> Unit,
-    onResetChat: () -> Unit,
+    onReplayWelcome: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -123,12 +124,15 @@ fun SettingsScreen(
             value = backendUrl,
             onValueChange = onBackendUrlChange,
             label = { Text(strings.backendUrlLabel) },
-            supportingText = { Text("Emulator default: http://10.0.2.2:8000  |  Phone on Wi-Fi: http://<PC-IP>:8000") },
+            supportingText = { Text("Phone on Wi-Fi: http://<PC-IP>:8000") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Button(
                 onClick = onTestConnection,
                 enabled = !isTesting,
@@ -136,11 +140,11 @@ fun SettingsScreen(
             ) {
                 Text(if (isTesting) "Checking…" else strings.testConnection)
             }
-            Button(
-                onClick = onResetChat,
+            OutlinedButton(
+                onClick = onReplayWelcome,
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text(strings.newChat)
+                Text(strings.replayIntroBtn)
             }
         }
 

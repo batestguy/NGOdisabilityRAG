@@ -1,6 +1,7 @@
 package ng.drlca.mobile
 
 import android.app.Application
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -24,11 +25,13 @@ import ng.drlca.mobile.ui.I18n
 import java.util.UUID
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
+    private val prefs = app.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val api = ApiClient()
     private val offlineRepo = OfflineRepository(app.applicationContext)
 
     var selectedTab by mutableStateOf(0)
-    var language by mutableStateOf(AppLanguage.EN)
+    var language by mutableStateOf(loadSavedLanguage())
+        private set
     var highContrast by mutableStateOf(false)
     var fontScale by mutableFloatStateOf(1.0f)
     var offlineOnly by mutableStateOf(false)
@@ -37,9 +40,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var healthStatus by mutableStateOf<HealthStatus?>(null)
     var isTestingConnection by mutableStateOf(false)
 
-    // Deterministic onboarding & personalization state (ephemeral, never saved to disk)
-    var onboardingStep by mutableStateOf(OnboardingStep.PICK_LANGUAGE)
-    var preferredName by mutableStateOf<String?>(null)
+    // Startup flow: 7s studio splash -> full-screen onboarding OR returning confirmation -> Chat.
+    // ONLY language + optional first name are persisted on this device; conversations stay in RAM.
+    var onboardingStep by mutableStateOf(OnboardingStep.SPLASH)
+    var hasOnboarded by mutableStateOf(prefs.getBoolean(KEY_ONBOARDED, false))
+        private set
+    var preferredName by mutableStateOf<String?>(sanitizeName(prefs.getString(KEY_NAME, null)))
     var nameInput by mutableStateOf("")
     var softLimitDismissed by mutableStateOf(false)
 
@@ -72,6 +78,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         get() = assistantReplyCount >= HARD_REPLY_LIMIT
 
     init {
+        I18n.init(app.applicationContext)
         viewModelScope.launch {
             val loaded = withContext(Dispatchers.IO) { offlineRepo.loadNgos() }
             ngos = loaded
@@ -79,8 +86,47 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         refreshConnection()
     }
 
+    private fun loadSavedLanguage(): AppLanguage {
+        val code = prefs.getString(KEY_LANG, null) ?: return AppLanguage.EN
+        return AppLanguage.entries.firstOrNull { it.code == code } ?: AppLanguage.EN
+    }
+
+    private fun saveDevicePreferences() {
+        prefs.edit()
+            .putBoolean(KEY_ONBOARDED, hasOnboarded)
+            .putString(KEY_LANG, language.code)
+            .putString(KEY_NAME, preferredName ?: "")
+            .apply()
+    }
+
+    private fun addGreetingIfEmpty() {
+        if (messages.isEmpty()) {
+            val greeting = I18n.get(language).personalizedReady(preferredName)
+            messages.add(
+                ChatMessage(
+                    id = UUID.randomUUID().toString(),
+                    isUser = false,
+                    text = greeting,
+                    response = null
+                )
+            )
+        }
+    }
+
+    fun finishSplash() {
+        if (onboardingStep != OnboardingStep.SPLASH) return
+        onboardingStep = if (hasOnboarded) OnboardingStep.RETURNING else OnboardingStep.PICK_LANGUAGE
+    }
+
+    fun setAppLanguage(lang: AppLanguage) {
+        language = lang
+        saveDevicePreferences()
+    }
+
     fun selectOnboardingLanguage(lang: AppLanguage) {
         language = lang
+        nameInput = preferredName.orEmpty()
+        saveDevicePreferences()
         onboardingStep = OnboardingStep.PICK_NAME
     }
 
@@ -91,17 +137,35 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun completeOnboarding(rawName: String?) {
         val cleaned = sanitizeName(rawName)
         preferredName = cleaned
+        hasOnboarded = true
         nameInput = ""
+        saveDevicePreferences()
+        messages.clear()
         onboardingStep = OnboardingStep.DONE
-        val greeting = I18n.get(language).personalizedReady(cleaned)
-        messages.add(
-            ChatMessage(
-                id = UUID.randomUUID().toString(),
-                isUser = false,
-                text = greeting,
-                response = null
-            )
-        )
+        selectedTab = 0
+        addGreetingIfEmpty()
+    }
+
+    fun confirmReturning() {
+        hasOnboarded = true
+        saveDevicePreferences()
+        messages.clear()
+        onboardingStep = OnboardingStep.DONE
+        selectedTab = 0
+        addGreetingIfEmpty()
+    }
+
+    fun switchReturningName() {
+        nameInput = preferredName.orEmpty()
+        onboardingStep = OnboardingStep.PICK_NAME
+    }
+
+    fun switchReturningLanguage() {
+        onboardingStep = OnboardingStep.PICK_LANGUAGE
+    }
+
+    fun replayWelcome() {
+        onboardingStep = if (hasOnboarded) OnboardingStep.RETURNING else OnboardingStep.PICK_LANGUAGE
     }
 
     fun dismissSoftLimit() {
@@ -140,15 +204,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * "New chat" inside Chat: clears messages and starts a fresh thread,
+     * keeping the user's current language and optional name (never bounces back to intro).
+     */
     fun resetChat() {
         val oldThread = threadId
         messages.clear()
         pendingAttachment = null
-        preferredName = null
-        nameInput = ""
         softLimitDismissed = false
-        onboardingStep = OnboardingStep.PICK_LANGUAGE
+        onboardingStep = OnboardingStep.DONE
         threadId = "phone-${UUID.randomUUID().toString().take(8)}"
+        addGreetingIfEmpty()
         if (!offlineOnly) {
             viewModelScope.launch { api.resetThread(backendUrl, oldThread) }
         }
@@ -160,7 +227,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val att = pendingAttachment
         if (trimmed.isEmpty() && att == null) return
 
-        // Typing a question directly never gets blocked by onboarding
         if (onboardingStep != OnboardingStep.DONE) {
             onboardingStep = OnboardingStep.DONE
         }
@@ -217,6 +283,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
+        private const val PREFS_NAME = "robolexi_prefs"
+        private const val KEY_ONBOARDED = "onboarded"
+        private const val KEY_LANG = "saved_lang"
+        private const val KEY_NAME = "saved_name"
+
         const val SOFT_REPLY_LIMIT = 25
         const val HARD_REPLY_LIMIT = 50
 
@@ -225,7 +296,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val collapsed = raw.trim().replace(Regex("\\s+"), " ")
             if (collapsed.length > 32) return null
             if (collapsed.split(" ").size > 3) return null
-            if (collapsed.any { !(it.isLetter() || it == ' ' || it == '-' || it == '\'' || it == '’') }) {
+            if (collapsed.any { !(it.isLetter() || it == ' ' || it == '-' || it == '\'' || it == '\u2019') }) {
                 return null
             }
             return collapsed

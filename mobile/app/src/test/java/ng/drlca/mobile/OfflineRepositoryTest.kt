@@ -2,8 +2,10 @@ package ng.drlca.mobile
 
 import ng.drlca.mobile.data.AppLanguage
 import ng.drlca.mobile.data.BertWordPieceTokenizer
+import ng.drlca.mobile.data.NgoItem
 import ng.drlca.mobile.data.OnDeviceVectorStore
 import ng.drlca.mobile.ui.I18n
+import ng.drlca.mobile.ui.parseBoldAnnotatedString
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -37,6 +39,55 @@ class OfflineRepositoryTest {
     }
 
     @Test
+    fun i18nBundleHasFiveLanguagesAndAll21Ngos() {
+        val file = assetFile("i18n.json")
+        val raw = JSONObject(file.readText(Charsets.UTF_8))
+        val ui = raw.getJSONObject("ui")
+        val ngosTr = raw.getJSONObject("ngos")
+        for (lang in AppLanguage.entries) {
+            assertTrue("Missing UI language ${lang.code}", ui.has(lang.code))
+        }
+        val ngoData = JSONObject(assetFile("ngo_verified.json").readText(Charsets.UTF_8)).getJSONArray("ngos")
+        for (i in 0 until ngoData.length()) {
+            val name = ngoData.getJSONObject(i).getString("name")
+            assertTrue("Missing NGO translation for $name", ngosTr.has(name))
+        }
+
+        // Load into I18n and verify org name & phone stay verbatim when localized
+        file.inputStream().use { I18n.loadFromStream(it) }
+        val sample = NgoItem(
+            name = "DRAC Toll-Free (National Helpline)",
+            disabilityFocus = "national helpline",
+            location = "Nigeria (national)",
+            phone = "08000-3000-100",
+            description = "National disability helpline -- always listed first.",
+            isHelpline = true
+        )
+        val ha = I18n.localizeNgo(sample, AppLanguage.HA)
+        assertEquals(sample.name, ha.name)
+        assertEquals(sample.phone, ha.phone)
+        assertTrue(ha.description.isNotBlank())
+    }
+
+    @Test
+    fun firstDialablePhoneSplitsMultiNumberStrings() {
+        assertEquals("09063322622", I18n.firstDialablePhone("0906-332-2622, 0803-555-0199"))
+        assertEquals("08157205555", I18n.firstDialablePhone("0815-720-5555 / 0809-111-2222"))
+        assertEquals("+23480003000100", I18n.firstDialablePhone("+234 8000-3000-100"))
+        assertEquals("", I18n.firstDialablePhone("no phone"))
+    }
+
+    @Test
+    fun parseBoldAnnotatedStringRemovesStarsAndAddsBoldSpan() {
+        val parsed = parseBoldAnnotatedString("Under **Section 29**, employers must not discriminate.")
+        assertEquals("Under Section 29, employers must not discriminate.", parsed.text)
+        assertFalse(parsed.text.contains("**"))
+        assertTrue("Expected bold span", parsed.spanStyles.isNotEmpty())
+        val span = parsed.spanStyles.first()
+        assertEquals("Section 29", parsed.text.substring(span.start, span.end))
+    }
+
+    @Test
     fun wordPieceTokenizerMatchesExpectedBertIds() {
         val vocabFile = assetFile("vectorstore/vocab.txt")
         val tokenizer = vocabFile.inputStream().use {
@@ -64,7 +115,6 @@ class OfflineRepositoryTest {
         fb.flip()
         val floatBuf = fb.asFloatBuffer()
 
-        // Pick chunk 42's own normalized vector and verify exact cosine 1.0 self-match at rank 0
         val probeIdx = 42
         val qVec = FloatArray(dim) { floatBuf.get(probeIdx * dim + it) }
         val top = OnDeviceVectorStore.topKDotProducts(floatBuf, count, dim, qVec, topK = 3, minCosine = 0.5)

@@ -56,7 +56,6 @@ fun AboutScreen(
     )
 
     Box(modifier = modifier.fillMaxSize()) {
-        // Gentle Streamlit watermark photo (hidden in High-Contrast mode for WCAG AA+)
         if (!highContrast) {
             Image(
                 painter = painterResource(id = R.drawable.watermark_bg),
@@ -89,13 +88,12 @@ fun AboutScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Designed & Built in Collaboration",
+                        text = strings.aboutCollabTitle,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         textAlign = TextAlign.Center,
                         modifier = Modifier.semantics { heading() }
                     )
 
-                    // JJMB Data Science Hub logo (top)
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
@@ -122,7 +120,6 @@ fun AboutScreen(
                         color = MaterialTheme.colorScheme.primary
                     )
 
-                    // Impact Mosaic emblem (below JJMB)
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
@@ -145,7 +142,7 @@ fun AboutScreen(
                 }
             }
 
-            // 2. Creator card — Jerry Zachary Bannister (GitHub profile photo bundled offline)
+            // 2. Creator card — Jerry Zachary Bannister (bundled GitHub photo)
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = if (highContrast) 1f else 0.94f)),
                 border = cardBorder,
@@ -159,7 +156,7 @@ fun AboutScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "About the Creator",
+                        text = strings.aboutCreatorTitle,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         modifier = Modifier.semantics { heading() }
                     )
@@ -182,13 +179,13 @@ fun AboutScreen(
                         textAlign = TextAlign.Center
                     )
                     Text(
-                        text = "Wheelchair user • Statistician, Data Scientist & ML Builder",
+                        text = strings.aboutCreatorRole,
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         textAlign = TextAlign.Center
                     )
                     Text(
-                        text = "Built to assist disabled Nigerians — making Nigerian disability-rights law and verified support organisations free, accessible, and usable even without internet.",
+                        text = strings.aboutCreatorMission,
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center
                     )
@@ -202,7 +199,7 @@ fun AboutScreen(
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
                     ) {
-                        Text("GitHub — @batestguy")
+                        Text(strings.aboutGithubBtn)
                     }
                     OutlinedButton(
                         onClick = {
@@ -212,7 +209,7 @@ fun AboutScreen(
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
                     ) {
-                        Text("Support / Reach via Flutterwave")
+                        Text(strings.aboutDonateBtn)
                     }
                     OutlinedButton(
                         onClick = {
@@ -222,12 +219,12 @@ fun AboutScreen(
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
                     ) {
-                        Text("Email — batesthommie@gmail.com")
+                        Text(strings.aboutEmailBtn)
                     }
                 }
             }
 
-            // 3. App overview, privacy, and photo attribution
+            // 3. App overview, honest device-only privacy, and photo attribution
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = if (highContrast) 1f else 0.94f)),
                 border = cardBorder,
@@ -238,21 +235,21 @@ fun AboutScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "About Robolexi & DRLCA",
+                        text = strings.aboutAppTitle,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         modifier = Modifier.semantics { heading() }
                     )
                     Text(
-                        text = "This app helps people check Nigerian disability-rights law (Disability Act 2018, 1999 Constitution, Accessibility Regulations 2023) and find verified Nigerian support organisations. Offline mode searches saved English laws and all 20 organisations with zero internet.",
+                        text = strings.aboutAppBody,
                         style = MaterialTheme.typography.bodySmall
                     )
                     Text(
-                        text = "Privacy: conversations stay temporary in memory only and are never saved to disk. Optional names are forgotten as soon as you clear the chat.",
+                        text = "${strings.aboutPrivacyLabel} ${strings.aboutPrivacyBody}",
                         style = MaterialTheme.typography.bodySmall
                     )
                     HorizontalDivider()
                     Text(
-                        text = "National helpline: DRAC Toll-Free 08000-3000-100",
+                        text = strings.helplineLabel,
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
                     )
                     Text(
@@ -261,7 +258,7 @@ fun AboutScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "Background photo: Onwuka Glory, Wikimedia Commons (CC BY 4.0)  •  Version 0.1.0-proto",
+                        text = strings.aboutPhotoCredit,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
