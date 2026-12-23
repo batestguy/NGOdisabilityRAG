@@ -1,4 +1,4 @@
-# STATUS — current state (updated 2026-12-22)
+# STATUS — current state (updated 2026-12-23)
 
 Current state only. Replace lines; do not append history. Dated history to 2026-10-22:
 `docs/history/status_history.md`. Phase records: `docs/phases/`. Narrative: `LEARNING_JOURNAL.md`.
@@ -36,8 +36,7 @@ Current state only. Replace lines; do not append history. Dated history to 2026-
 
 ## Open
 
-- **Queued: two demo videos (`docs/demo_videos_plan.md`, 2026-12-22)** — Phone App demo + Streamlit Web App demo
-  highlighting why specialized RAG beats a general foundational LLM; awaiting owner's song track and editing style.
+- **Queued: two demo videos (`docs/demo_videos_plan.md`, 2026-12-22)** — DONE 2026-12-23: both 9:16 videos (`Robolexi_Mobile_Phone_Demo_9x16.mp4` + `DRLCA_Streamlit_Web_Demo_9x16.mp4` + `.srt`) mastered in `releases/` and published on GitHub Release `v2.1.0` alongside `Robolexi-phone-arm64.apk`; compact previews (`docs/media/demo.mp4`, `demo_mobile.mp4`, `demo.gif`, `showcase_*.jpg`) committed.
 - **Active: H8 — `docs/phases/17_h8_corpus_expansion.md`.** H8c (doc slimming) DONE on
   `phase11/h8c-docs`; H8b (render helpers → `src/ui_render.py`) DONE on `phase11/h8b-split`, not
   merged, reviewer pending; next H8a (new legal source; H8a.0 dossier first).

@@ -1,137 +1,207 @@
-# DRLCA — Disability Rights & Help Finder (Nigeria)
+# DRLCA / Robolexi — Disability Rights & Help Finder (Nigeria)
 
 [![Offline test suites](https://github.com/batestguy/NGOdisabilityRAG/actions/workflows/offline-suites.yml/badge.svg)](https://github.com/batestguy/NGOdisabilityRAG/actions/workflows/offline-suites.yml)
-[![Live app](https://img.shields.io/badge/live-ngodisabilityrag.onrender.com-1a7f37)](https://ngodisabilityrag.onrender.com)
+[![Live web app](https://img.shields.io/badge/live-ngodisabilityrag.onrender.com-1a7f37)](https://ngodisabilityrag.onrender.com)
+[![Release v2.1.0](https://img.shields.io/badge/release-v2.1.0%20%28APK%20%2B%20HD%20demos%29-0a7d8c)](https://github.com/batestguy/NGOdisabilityRAG/releases/tag/v2.1.0)
 [![WCAG 2.2 AA: 0 axe issues](https://img.shields.io/badge/WCAG%202.2%20AA-0%20axe%20issues-1a7f37)](docs/accessibility.md)
-![Cost: $0](https://img.shields.io/badge/cost-%240%20free%20tier-555)
-![Interface: EN · HA · IG · YO](https://img.shields.io/badge/interface-EN%20%C2%B7%20HA%20%C2%B7%20IG%20%C2%B7%20YO-555)
+![Languages: EN · PCM · HA · IG · YO](https://img.shields.io/badge/languages-EN%20%C2%B7%20PCM%20%C2%B7%20HA%20%C2%B7%20IG%20%C2%B7%20YO-555)
+![Cost: $0 free tier](https://img.shields.io/badge/cost-%240%20free%20tier-555)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-A free, accessible chatbot that helps persons with disabilities in Nigeria find **what the law says** and **who can help**.
-It answers from the text of the **Discrimination Against Persons with Disabilities (Prohibition) Act 2018**, the
-**1999 Constitution** and a **2020 factsheet** on the Act, and it points people to verified disability organisations.
+A free, accessible Nigerian disability-rights assistant that tells persons with disabilities **what the law says** (quoting official Nigerian law word for word with checked citations) and **who can help** (putting the national toll-free helpline first alongside 20 browser-verified organisations across all six geopolitical zones).
 
-**Live:** **https://ngodisabilityrag.onrender.com** (free hosting; the first load after a quiet spell takes about a minute)
+Available both as a **live browser web app** (no install needed) and as an **offline-capable Android app** (**Robolexi**) built on a separate prototype branch with on-device search and the Accessibility Regulations 2023.
 
-**National helpline, shown first on every page and every answer:** DRAC Toll-Free **08000-3000-100**
-(verified on [drac-ng.org](https://drac-ng.org) on 2026-10-25).
+**National helpline, always shown first on every screen and every answer:**
+**DRAC Toll-Free `08000-3000-100`** (verified on [drac-ng.org](https://drac-ng.org) on 2026-10-25).
 
-> **Not legal advice.** DRLCA gives general information from the text of Nigerian law. No lawyer has reviewed it yet,
-> and the site says so on every page. For help with your own situation, call DRAC.
+> **Not legal advice.** DRLCA / Robolexi gives general information from the text of Nigerian law. No lawyer has reviewed it yet, and every page states so clearly. For help with your own situation, call DRAC Toll-Free `08000-3000-100`.
 
 ---
 
-## Demo
+## Quick Access & Downloads
 
-![DRLCA demo: plain-language mode on, an employment question answered with cited excerpts, the optional AI answer explaining it in simple words with a citation on every sentence, a help request in Lagos, the Hausa and Yorùbá interface, and high-contrast mode](docs/media/demo.gif)
+| Deliverable | Access / Download | Legal Text | Notes |
+|---|---|---|---|
+| **Live Web App** (Streamlit) | [**ngodisabilityrag.onrender.com**](https://ngodisabilityrag.onrender.com) | Corpus **v2** (Disability Act 2018, 1999 Constitution, 2020 Factsheet) | No install; free host sleeps when idle (~1 min wake). 5 languages, DeepSeek + Gemini opt-in, WCAG 2.2 AA. |
+| **Android Phone App** (Robolexi APK) | [**Download `Robolexi-phone-arm64.apk`**](https://github.com/batestguy/NGOdisabilityRAG/releases/download/v2.1.0/Robolexi-phone-arm64.apk) *(121.5 MB, `arm64-v8a`)* | Corpus **v3** (adds Accessibility Regulations 2023) | Built from [`proto/langgraph-mobile`](https://github.com/batestguy/NGOdisabilityRAG/tree/proto/langgraph-mobile). Works offline via SQLite FTS5 + on-device ONNX vectors. |
+| **Mobile App Demo Video** (9:16) | [Watch preview (`demo_mobile.mp4`)](docs/media/demo_mobile.mp4) · [Full HD 1080×1920](https://github.com/batestguy/NGOdisabilityRAG/releases/download/v2.1.0/Robolexi_Mobile_Phone_Demo_9x16.mp4) · [Subtitles (`.srt`)](https://github.com/batestguy/NGOdisabilityRAG/releases/download/v2.1.0/Robolexi_Mobile_Phone_Demo_9x16.srt) | Corpus **v3** | 1m 22s phone-view walkthrough: studio launch, 5-lang setup, offline law, OCR + Hausa + isolated `[Web N]` news, NGOs, High-Contrast, About. |
+| **Web App Demo Video** (9:16) | [Watch preview (`demo.mp4`)](docs/media/demo.mp4) · [Full HD 1080×1920](https://github.com/batestguy/NGOdisabilityRAG/releases/download/v2.1.0/DRLCA_Streamlit_Web_Demo_9x16.mp4) · [Subtitles (`.srt`)](https://github.com/batestguy/NGOdisabilityRAG/releases/download/v2.1.0/DRLCA_Streamlit_Web_Demo_9x16.srt) | Corpus **v2** | 1m 28s mobile-browser walkthrough: DRAC banner, offline excerpts, verified DeepSeek plain-language AI, honest refusal, 5 languages, WCAG 2.2 AA, Flutterwave gate. |
+| **All Release Assets** | [**Release `v2.1.0`**](https://github.com/batestguy/NGOdisabilityRAG/releases/tag/v2.1.0) | — | Direct downloads for the APK, both 1080×1920 videos, and `.srt` subtitle tracks. |
 
-59 seconds, recorded on a local copy: **"Explain in plain language"** is ticked, the employment question is answered
-from the law's own words, and then the optional **AI answer** explains it simply, with a citation after every sentence.
-That AI answer is one real Gemini call (free tier). Everything else in the video runs offline.
-[Full-quality MP4](docs/media/demo.mp4).
+<details>
+<summary><strong>How to install the Robolexi Android APK (3 steps)</strong></summary>
 
-## Screenshots
+1. Download **`Robolexi-phone-arm64.apk`** on an Android phone (64-bit ARM, Android 8+; most phones made after 2018).
+2. Tap the downloaded file and allow **"Install unknown apps"** for your browser or file manager when Android prompts.
+3. Open **Robolexi**, pick your language (`EN / PCM / HA / IG / YO`), and search official Nigerian law offline — no account required.
+
+</details>
+
+---
+
+## Demo Videos & Visual Showcase
+
+![DRLCA and Robolexi highlight reel: studio launch, offline Nigerian law search, Hausa OCR with checked citations, web offline Act cl. 29 excerpts, verified plain-language DeepSeek answer, and WCAG 2.2 AA High-Contrast mode](docs/media/demo.gif)
+
+*Compact 12-second highlight reel stitching both 9:16 videos above. Watch the full previews: [Robolexi Mobile (`demo_mobile.mp4`)](docs/media/demo_mobile.mp4) · [DRLCA Web (`demo.mp4`)](docs/media/demo.mp4) — or grab the 1080×1920 masters + `.srt` captions on [Release `v2.1.0`](https://github.com/batestguy/NGOdisabilityRAG/releases/tag/v2.1.0).*
+
+### Robolexi Mobile App — Phone View Showcase *(corpus v3, `proto/langgraph-mobile`)*
+
+![Robolexi mobile app 4-panel showcase: white studio splash with JJMB Data Science Hub above Impact Mosaic, Hausa OCR verified answer citing Act cl. 4, 5 and Regs reg. 25, 81, Abuja NGO directory with DRAC pinned first, and High-Contrast settings](docs/media/showcase_mobile.jpg)
+
+### DRLCA Streamlit Web App — Mobile Browser Showcase *(corpus v2, live on `main`)*
+
+![DRLCA web app 4-panel showcase: offline Act cl. 29 excerpt before any AI call, verified DeepSeek plain-language answer citing Factsheet Section 28 and Act cl. 29, honest Layer-1 refusal pointing to DRAC, and WCAG 2.2 AA High-Contrast mode with large text](docs/media/showcase_web.jpg)
+
+<details>
+<summary><strong>Classic desktop & mobile screenshots (early web release)</strong></summary>
 
 | | |
 |---|---|
 | ![Landing page: title, the DRAC toll-free helpline, and the not-legal-advice notice](docs/media/01_landing.jpg) | ![A legal answer: excerpts from the Act and the factsheet, each with its citation tag, such as Act cl. 29](docs/media/02_legal_answer_citations.jpg) |
 | **Helpline first**, then the honest notice | **Legal answers** quote the law word for word, with a citation tag on every excerpt |
 | ![A help answer: the helpline, then a verified organisation with phone, email and website](docs/media/03_help_organisations.jpg) | ![The interface in Hausa, with the notice in Hausa and a caveat that the translation is not native-checked](docs/media/04_hausa_interface.jpg) |
-| **Help near you**: helpline first, then verified organisations, with filters | **Hausa, Igbo, Yorùbá** interface (the law itself stays in its official English text) |
+| **Help near you**: helpline first, then verified organisations, with filters | **Multilingual interface** (the law itself stays in its official English text) |
 | ![High-contrast mode: black background, white text, visible help icons](docs/media/05_high_contrast.jpg) | ![The phone layout at 390 pixels wide](docs/media/06_phone.jpg) |
 | **High contrast** and adjustable text size | **Phone-first** layout |
+| ![The AI answer in plain language with citations listed underneath](docs/media/07_ai_plain_answer.jpg) | *Opt-in plain-language AI answer with mechanical citation checking.* |
 
-**Optional AI answer in plain language.** It is off by default and only runs when the user asks. The prompt only lets it
-use the excerpts shown above it, and every sentence must carry their citation tags, which are checked against the
-retrieved excerpts:
+</details>
 
-![The AI answer in plain language: "No. A person with a disability has an equal right to work and earn a living [Factsheet Section 28]…", with the citations listed underneath and the not-legal-advice notice above it](docs/media/07_ai_plain_answer.jpg)
+---
 
-## What it does
+## Why Specialized Legal RAG Beats a General Chatbot
 
-* **Ask in plain words, as a conversation.** Follow-up questions build on earlier turns, so you don't have to repeat
-  yourself.
-* **Legal answers are the law's own words.** Retrieved excerpts carry citation tags (`[Act cl. N]`,
-  `[Constitution s. N]`, `[Factsheet Section N]`) that are never stripped or renumbered. If the documents don't cover a
-  question, it says so and points to the helpline, rather than guessing.
-* **Help near you.** A directory of 20 disability organisations across Nigeria's six zones. Every phone number was checked
-  in a real browser on the organisation's own site, and placeholders fail loudly at load. Results can be filtered by
-  disability and state.
-* **Works offline by default.** Search, excerpts, the directory and routing make no network calls. An optional AI summary
-  (Google Gemini, free tier) is off unless the user opens it, and it must cite the same excerpts.
-* **Accessible by design, not as polish.** It has a screen-reader-safe linear layout, keyboard navigation with a skip
-  link, high contrast, text scaling, read-aloud on every answer and optional voice input. Automated WCAG 2.2 AA checks
-  find 0 issues across 33 screen-size × theme combinations.
-* **Interface in English, Hausa, Igbo and Yorùbá.** The menus, labels and instructions are translated. Legal text,
-  citation tags and phone numbers never are.
-* **Private.** The conversation lives only in the browser session and is never written to disk. The optional "Was this
-  helpful?" signal records counts only (no question text unless the user opts in, no IP and no session id).
+| # | Advantage | What happens in practice |
+|---|---|---|
+| 1 | **Real Nigerian law, not guesses** | General models frequently mix up US ADA rules or invent Nigerian section numbers. DRLCA / Robolexi retrieves verbatim excerpts from official Nigerian law text and runs a **mechanical citation checker** that hides the AI reply if any tag does not match the retrieved source. |
+| 2 | **Honest "I don't know" over bluffing** | A **two-layer refusal floor** returns an honest refusal pointing straight to DRAC Toll-Free `08000-3000-100` whenever the official law text does not cover a question. |
+| 3 | **Offline / zero-data capability** | The Android app bundles SQLite FTS5 + on-device ONNX semantic vectors (`bge-small-en-v1.5`) to answer in Airplane Mode. The live web app runs **offline-by-default** before spending a single AI call. |
+| 4 | **Audited Nigerian helplines & 20 real NGOs** | Pins the verified DRAC Toll-Free `08000-3000-100` first on every view (an unverified WhatsApp line was removed on 2026-10-25) and lists 20 browser-verified organisations across all six zones with safe single-number `tel:` links. |
+| 5 | **Accessible & private by design** | WCAG 2.2 AA audited (0 axe violations across 33 views on web), High-Contrast mode, text scaling, keyboard skip link, voice input, Naira-aware Read Aloud, 5 Nigerian languages (`EN / PCM / HA / IG / YO`), and memory-only conversations (zero chat logs written to disk). |
+| 6 | **Law kept strictly separate from live news** | In the 6-agent mobile prototype, the Recent Cases & News Agent runs in a separate amber card labelled unverified web context (`[Web N]`), never polluting statutory citations. |
 
-## Honest limits
+---
 
-* **No lawyer has reviewed the answers.** Every "correct" in our records is a match against the official text or an
-  automated check. External legal and language review will come once the project is funded. Until then, self-review
-  checks stand in, and they are labelled as such
-  ([docs/phases/19_zero_cost_self_review.md](docs/phases/19_zero_cost_self_review.md)).
-* **The translations are our own** and have not been checked by native speakers.
-* **Search is keyword-based (TF-IDF), and wording matters.** For example, "Can I be denied employment because of my
-  disability?" finds the employment clause (Act cl. 29), but "Can my employer refuse to hire me because I'm blind?"
-  currently does not. Measured retrieval numbers, including the misses, are in [STATUS.md](STATUS.md).
-* **The free host sleeps when idle**, so the first visit can be slow.
+## How the App Has Improved (Deliverables & Release Tags)
 
-## How it works
+Every major milestone is tagged in git so changes and measured numbers trace directly to their commits:
 
-```
-Streamlit chat UI (app.py)          helpline banner → notice → conversation → chat box
-  ├─ src/chat.py     follow-ups: resolves "they", "so can they…" against earlier turns
-  ├─ src/router.py   legal / help / greeting / clarify (keyword scorer, stateless)
+| Tag | Milestone | Key Deliverable / Measured Improvement |
+|---|---|---|
+| [`v1.0.0`](https://github.com/batestguy/NGOdisabilityRAG/releases/tag/v1.0.0) | **Corpus v2 Rebuild** | Gazette-OCR clause-aligned Disability Act 2018 (clause 38 restored, `[Act cl. 39]` mis-citation fixed) + 1999 Constitution + 2020 Factsheet. |
+| [`v1.1.0`](https://github.com/batestguy/NGOdisabilityRAG/releases/tag/v1.1.0) | **Retrieval Upgrades (Phase E)** | Budget expanded `3/6 → 4/12` + OOV synonym bridge. Held-out **`test` `recall_strict` improved `0.471 → 0.647`** (`test2`: `0.629`, `frozen-10`: `0.734`, `dev`: `0.613`), **0 false refusals**, refusal calibration **0 / 212**. |
+| [`v1.2.0`](https://github.com/batestguy/NGOdisabilityRAG/releases/tag/v1.2.0) | **Generation Evaluation (Phase G)** | Judge pass **23 / 23**, cross-turn drift **0 / 9**, **0 fabricated citation tags**, G6 **10 / 10** answered. |
+| [`v2.0.0`](https://github.com/batestguy/NGOdisabilityRAG/releases/tag/v2.0.0) | **Accessible Launch & Hygiene** | WCAG 2.2 AA audit (**0 axe issues across 33 views**), 20 verified NGOs, unverified WhatsApp removed, H7 counts-only telemetry, 4-lang UI (`EN/HA/IG/YO`), `src/ui_render.py` split, GitHub Actions CI. |
+| [`mobile-v0.1.0-proto`](https://github.com/batestguy/NGOdisabilityRAG/releases/tag/mobile-v0.1.0-proto) | **Robolexi Android & 6-Agent Prototype** | Corpus **v3** (adds Accessibility Regulations 2023), Kotlin + Jetpack Compose Android APK (`arm64-v8a`), on-device SQLite FTS5 + ONNX (`bge-small-en-v1.5`), 6-agent LangGraph + RapidOCR + FastAPI backend, HTML Phone Mode, isolated `[Web N]` news agent. |
+| [`v2.1.0`](https://github.com/batestguy/NGOdisabilityRAG/releases/tag/v2.1.0) | **5-Lang UI, DeepSeek & Release Demos** | **5 languages (`EN / PCM / HA / IG / YO`) + all 21 NGO descriptions translated** (`static/i18n.json`), 3-tab web layout (`Chat \| Help & NGOs \| About & Support`), stdlib DeepSeek alongside Gemini free tier (`requirements.txt` unchanged), transparent 10-chat Flutterwave support gate, Robolexi + **JJMB Data Science Hub × Impact Mosaic** branding, **two 9:16 demo videos + `.srt` captions + public APK release**. |
+
+---
+
+## Web App vs Android Phone App
+
+| Feature | Live Streamlit Web App (`main`) | Robolexi Android App (`proto/langgraph-mobile`) |
+|---|---|---|
+| **Legal corpus** | **v2** — Disability Act 2018, 1999 Constitution, 2020 Factsheet | **v3** — adds **Accessibility Regulations 2023** (221 chunks) |
+| **Offline legal search** | TF-IDF + OOV bridge (`k=4/doc, top_n=12`) | On-device **SQLite FTS5 + ONNX `bge-small-en-v1.5`** hybrid |
+| **Online AI options** | Opt-in stdlib DeepSeek + Gemini free tier | 6-agent LangGraph backend (DeepSeek + FAISS hybrid) |
+| **Photo / PDF OCR** | Not enabled on live free web tier | Local **RapidOCR / Vision** Intake Agent |
+| **Live court-case / news** | Not enabled on live web tier | Separate isolated **Recent Cases & News Agent** (`[Web N]`) |
+| **Languages** | `EN / PCM / HA / IG / YO` + 21 NGO descriptions | `EN / PCM / HA / IG / YO` + 21 NGO descriptions + onboarding |
+| **Accessibility** | WCAG 2.2 AA (0 axe issues), High-Contrast, 14–28 px scale, skip link, voice | High-Contrast (hides watermark), 1.0–1.6× scale, TTS (naira-aware), Mic |
+| **Sustainability** | 10-chat AI support limit + Flutterwave; helplines & NGOs always free | Free APK; optional backend connection |
+
+---
+
+## Architecture & Tools Used
+
+### Web App (`main`, plain Python — zero LangChain)
+
+```text
+Streamlit UI (app.py + src/ui_render.py)
+  Tabs: Chat | Help & NGOs | About & Support   (DRAC 08000-3000-100 pinned first)
+  ├─ src/chat.py       multi-turn contextualiser & help-slot memory (session only)
+  ├─ src/router.py     stateless legal / help / greeting / clarify scorer
   ├─ legal → src/retrieve.py + src/rag.py
-  │          per-document TF-IDF, 4 excerpts per document, refusal floor (MIN_SCORE 0.10),
-  │          optional cite-checked Gemini summary (off by default)
-  └─ help  → src/ngo.py  data/ngo.csv, helpline first, top-k, never top-1-only
-src/ui_render.py (shared render helpers) · src/ui_i18n.py (interface language) · src/telemetry.py (counts only)
+  │          per-doc TF-IDF + OOV bridge, MIN_SCORE 0.10 refusal floor,
+  │          opt-in DeepSeek (stdlib) / Gemini (google-genai) + cite-strict checker
+  └─ help  → src/ngo.py  data/ngo.csv (20 verified orgs, helpline first, safe tel:)
+src/ui_i18n.py + static/i18n.json (5 languages) · src/telemetry.py (counts only)
 ```
 
-No LangChain: the orchestration is about 5,800 lines of plain Python, so every step can be measured and tested.
+- **Core:** Python 3.11, Streamlit, scikit-learn (TF-IDF), pandas, numpy
+- **AI (opt-in):** DeepSeek API via Python stdlib `urllib` (zero extra deps) + Google Gemini free tier (`google-genai`)
+- **Quality & Ops:** Playwright + axe-core WCAG 2.2 AA audits, GitHub Actions CI, Render free tier
 
-## Run it locally
+### Android App & 6-Agent Prototype (`proto/langgraph-mobile`)
+
+- **Android App:** Kotlin, Jetpack Compose, Material 3, SQLite FTS5, ONNX Runtime (`bge-small-en-v1.5` + WordPiece tokenizer), Android TTS/Speech, safe single-number dialer intents
+- **Multi-Agent Backend:** LangGraph 6-agent graph (`Intake OCR/Vision → Supervisor → Legal Agent → Citation Verifier → NGO Agent → isolated Recent Cases & News Agent`), RapidOCR/ONNX, FastAPI, FAISS, Google News RSS (`en-NG`)
+- **Demo Production:** Playwright headless phone-view capture, FFmpeg H.264/AAC mastering & `-14 LUFS` audio normalization, `.srt` captioning
+
+---
+
+## Honest Limits
+
+- **No lawyer has reviewed the answers yet.** Every "correct" in our records is a match against official law text or an automated check ([docs/phases/19_zero_cost_self_review.md](docs/phases/19_zero_cost_self_review.md)).
+- **Translations are project-authored** (`Hausa`, `Igbo`, `Yorùbá`, `Nigerian Pidgin`) and have not yet been checked by native speakers; official Nigerian law excerpts always remain verbatim in English.
+- **Keyword search on the live web app has known phrasing misses** (e.g., certain synonyms or blind-hiring phrasings may surface broader clauses compared to dense vector search on the mobile prototype). Measured numbers are tracked in [STATUS.md](STATUS.md).
+- **The live free host sleeps when idle**, so the first visit after a quiet spell takes ~1 minute to wake up.
+- **The mobile demo video records HTML Phone Mode** (the exact browser twin of the Kotlin app's UI) rather than a physical Android phone in true Airplane Mode.
+
+---
+
+## Run It Locally & Test Suite
 
 ```bash
 conda create -p C:\conda-envs\drlca-rag python=3.11 pip -y
 C:\conda-envs\drlca-rag\python.exe -m pip install -r requirements-rag.txt
-C:\conda-envs\drlca-rag\python.exe -m streamlit run app.py      # → http://localhost:8501
+C:\conda-envs\drlca-rag\python.exe -m streamlit run app.py      # -> http://localhost:8501
 ```
 
-`GOOGLE_API_KEY` is optional and only needed for the AI summary. `requirements.txt` is the slim runtime used on Render.
+Optional environment variables:
 
-**Tests** (plain assert scripts, zero network, run in CI on every push):
+| Variable | Purpose |
+|---|---|
+| `DEEPSEEK_API_KEY` | Enables opt-in DeepSeek AI replies (stdlib only) |
+| `DEEPSEEK_MODEL` | Model override (note: `deepseek-chat` verified live; default in code is `deepseek-flash`) |
+| `DRLCA_DEEPSEEK_DAILY_CAP` | Daily per-instance DeepSeek cap (default `100`) |
+| `GOOGLE_API_KEY` | Enables opt-in Google Gemini free-tier replies |
+| `DRLCA_FREE_CHAT_LIMIT` | Session chat limit before showing the Flutterwave support card (default `10`) |
+| `DRLCA_SUPPORTER_CODE` | Optional passcode to unlock extra chats in a session |
+
+**Offline CI test suite** (zero network calls, runs on every push):
 
 ```bash
-python scripts/test_phase03.py   # NGO directory: helpline first, verified phones, fuzzy matching
-python scripts/test_phase04.py   # router
-python scripts/test_phase05.py   # UI contract, accessibility, translations
-python scripts/test_phase09_ops.py
-python scripts/audit_corpus.py
+python scripts/test_phase03.py      # NGO directory: helpline first, verified phones, fuzzy matching
+python scripts/test_phase04.py      # Intent router
+python scripts/test_phase05.py      # UI contract, accessibility, 5-language translations
+python scripts/test_phase09_ops.py  # Operations & telemetry invariants
+python scripts/audit_corpus.py      # Corpus integrity checks
 ```
 
-The README media is reproducible. Run `tools/a11y_audit/capture_readme_media.mjs` against a **local** server (never
-the live site, because the demo asks questions; add `--with-ai` for the AI segment, one free Gemini call, cached after), then encode with ffmpeg:
-`ffmpeg -i demo.webm -c:v libx264 -crf 26 -pix_fmt yuv420p demo.mp4`.
+## Project Records
 
-## Project records
+- [STATUS.md](STATUS.md) — current live state and verified numbers
+- [HANDOFF.md](HANDOFF.md) — active handoff notes & next steps
+- [docs/demo_videos_plan.md](docs/demo_videos_plan.md) — storyboards & RAG-vs-LLM thesis for both videos
+- [docs/phases/](docs/phases/) — phase playbooks with results (including arms tried and declined)
+- [docs/accessibility.md](docs/accessibility.md) — WCAG 2.2 AA audit record
+- [LEARNING_JOURNAL.md](LEARNING_JOURNAL.md) — dated build log and lessons learned
+- `RAGNGO.txt` — original project specification
 
-* [STATUS.md](STATUS.md): current state and numbers
-* [HANDOFF.md](HANDOFF.md): where work stands, next steps
-* [docs/phases/](docs/phases/): one playbook per phase, with results, including what was tried and declined
-* [LEARNING_JOURNAL.md](LEARNING_JOURNAL.md): what each step taught
-* [docs/accessibility.md](docs/accessibility.md): the accessibility record
-* `RAGNGO.txt`: the original specification
+---
 
-## Author
+## Creator, Collaboration & Support
 
-**Jerry Zachary Bannister**, a statistician and data scientist in Bauchi, Nigeria
-([GitHub profile](https://github.com/batestguy) · [blog](https://batestguy.github.io/QuartoWebsite-blog-others/) ·
-[ORCID](https://orcid.org/0009-0002-3302-9558) · [batesthommie@gmail.com](mailto:batesthommie@gmail.com)).
-Feedback from persons with disabilities, disability organisations and Nigerian lawyers is very welcome. Please open an
-issue or send an email.
+Designed and built in collaboration by **JJMB Data Science Hub** × **Impact Mosaic**.
 
-Built on free tiers only ($0.00). Background photo: Onwuka Glory, Wikimedia Commons (CC BY 4.0).
+**Jerry Zachary Bannister** — Wheelchair user · Senior Statistician (ATBU), Data Scientist & ML Builder, Bauchi, Nigeria
+([GitHub](https://github.com/batestguy) · [Blog](https://batestguy.github.io/QuartoWebsite-blog-others/) · [ORCID](https://orcid.org/0009-0002-3302-9558) · [batesthommie@gmail.com](mailto:batesthommie@gmail.com))
+
+Every tool here is free to use. The national helpline and NGO directory never lock. If this helps you or your community, you can help keep the servers and AI quota running:
+
+[![Support via Flutterwave](https://img.shields.io/badge/%E2%99%A5_Support_via_Flutterwave-Keep_DRLCA_Free-0a7d8c?style=for-the-badge&labelColor=24292f)](https://flutterwave.com/donate/gmyzcbwwzafs)
+
+*Feedback from persons with disabilities, disability organisations, and Nigerian lawyers is warmly welcome — open an issue or send an email. Background photo: Onwuka Glory, Wikimedia Commons (CC BY 4.0). MIT License.*

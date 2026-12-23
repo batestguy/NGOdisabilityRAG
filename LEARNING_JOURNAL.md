@@ -3553,3 +3553,20 @@ every press.** My check verified the *state*. It never verified the *focus*. Les
   (`DRLCA_FREE_CHAT_LIMIT`, default `10`) with Flutterwave support link and optional `DRLCA_SUPPORTER_CODE`.
 - Verified ALL CI offline suites on `main`: `import app`, `test_phase03`, `test_phase04`, `test_phase05`,
   `test_phase09_ops`, `audit_corpus`, `audit_corpus --corpus=v1`, `bench_phase01` — ALL PASS (`exit 0`).
+
+## 2026-12-23 — Two 9:16 demo videos, portfolio README, release tags & APK release (`v2.1.0`)
+
+- Built two beat-synced 9:16 (`1080x1920`, 30 fps) demo videos powered by *So Amazing* by Luther Vandross:
+  - `Robolexi_Mobile_Phone_Demo_9x16.mp4` (82.0 s, 29.59 MB, `-15.4 dB` mean) — HTML Phone Mode against a local
+    stdlib + RapidOCR + DeepSeek + Google News RSS backend serving corpus v3 (`act2018`, `constitution1999`,
+    `factsheet2020`, `accessregs2023`). Caught and fixed a Playwright `deviceScaleFactor: 2` video padding bug by
+    cropping `410x680:0:0` and Lanczos-upscaling to `820x1360` edge-to-edge inside the matte emerald/gold bezel.
+  - `DRLCA_Streamlit_Web_Demo_9x16.mp4` (87.5 s, 27.59 MB, `-15.2 dB` mean) — local Streamlit web app (corpus v2
+    only, zero pollution of production `DRLCA_SIGNAL` telemetry). Live check revealed `deepseek-flash` returned empty
+    content while `deepseek-chat` answered cleanly (`[Factsheet Section 28]`, `[Act cl. 29]`); used
+    `DEEPSEEK_MODEL=deepseek-chat` for capture and documented the env tip in README/HANDOFF.
+- Generated compact `<4.5 MB` in-repo previews (`docs/media/demo.mp4`, `demo_mobile.mp4`, `demo.gif`) and 4-panel
+  showcase strips (`showcase_mobile.jpg`, `showcase_web.jpg`), added `*.mp3` to `.gitignore`, restructured
+  `README.md` with Quick Access & direct download links, tagged milestones (`v1.0.0`, `v1.1.0`, `v1.2.0`, `v2.0.0`,
+  `mobile-v0.1.0-proto`, `v2.1.0`), uploaded the APK and 1080×1920 masters + `.srt` files to GitHub Release `v2.1.0`,
+  and updated the `batestguy/batestguy` profile README featured projects table.

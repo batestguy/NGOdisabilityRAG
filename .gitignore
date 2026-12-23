@@ -53,3 +53,6 @@ tools/a11y_audit/node_modules/
 # Saved local release binaries (never committed)
 releases/
 *.apk
+
+# Local audio tracks used for video editing (never committed)
+*.mp3

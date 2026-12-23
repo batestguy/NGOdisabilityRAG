@@ -1,35 +1,29 @@
-# HANDOFF — start here (60 seconds, updated 2026-12-22)
+# HANDOFF — start here (60 seconds, updated 2026-12-23)
 
-> **■■ 2026-12-22 LATEST — NEXT SESSION: RECORD 2 DEMO VIDEOS (AWAITING SONG & STYLE) ■■**
->
-> **Full plan & storyboards:** **`docs/demo_videos_plan.md`**.
+> **■■ 2026-12-23 LATEST — `v2.1.0` SHIPPED: PORTFOLIO README, 9:16 DEMO VIDEOS, RELEASE TAGS & APK DOWNLOADS ■■**
 >
 > * **Where everything lives right now:**
->   * **Live Streamlit web app:** `main` = `c146732` (pushed to GitHub, Render health `HTTP 200 ok` at
->     `https://ngodisabilityrag.onrender.com`). Includes 3 tabs (`Chat | Help & NGOs | About & Support`), 5 languages
->     (`en/pcm/ha/ig/yo`) + all 21 NGO descriptions translated (`static/i18n.json`), Robolexi + **JJMB** above
->     **Impact Mosaic**, Jerry Zachary Bannister bio/photo/links, stdlib DeepSeek (`deepseek-flash`) alongside Gemini
->     free tier (`DRLCA_DEEPSEEK_DAILY_CAP=100`), and 10-chat Flutterwave gate (`DRLCA_FREE_CHAT_LIMIT=10`, optional
->     `DRLCA_SUPPORTER_CODE`). Corpus stays **v2** (Disability Act 2018, 1999 Constitution, Factsheet).
->   * **Phone app & 6-agent backend:** `origin/proto/langgraph-mobile` = `0fff075` (corpus **v3** incl.
->     Accessibility Regulations 2023). Saved phone-only install file (gitignored):
->     **`D:\NGORAG\releases\Robolexi-phone-arm64.apk`** (**`121.54 MB`**, `arm64-v8a` only).
->   * **Disk cleanup done (2026-12-22):** reclaimed `+4.90 GB` more (`C: 69.43 GB`, `D: 19.47 GB` free). Local
->     `.venv-proto`, `.cache`, `runs`, `mobile`, `proto_agents` leftovers, and `.gradle` caches were deleted;
->     `C:\conda-envs\drlca-rag`, `D:\Android\Sdk`, `data/`, `static/`, and `D:\NGORAG\releases\Robolexi-phone-arm64.apk`
->     are intact.
+>   * **Live Streamlit web app:** `main` (`https://ngodisabilityrag.onrender.com`, corpus **v2**: Disability Act 2018,
+>     1999 Constitution, 2020 Factsheet). 3 tabs, 5 languages (`en/pcm/ha/ig/yo`) + all 21 NGO descriptions translated,
+>     Robolexi + **JJMB Data Science Hub** above **Impact Mosaic**, Jerry Zachary Bannister bio/photo/links, stdlib
+>     DeepSeek alongside Gemini free tier (`DRLCA_DEEPSEEK_DAILY_CAP=100`), 10-chat Flutterwave gate.
+>     *Env tip:* `DEEPSEEK_MODEL=deepseek-chat` verified live on 2026-12-23 (`deepseek-flash` returned empty).
+>   * **Phone app & 6-agent backend:** `origin/proto/langgraph-mobile` = `0fff075` (tagged `mobile-v0.1.0-proto`,
+>     corpus **v3** incl. Accessibility Regulations 2023). Public APK download on GitHub Release **`v2.1.0`**
+>     (`Robolexi-phone-arm64.apk`, 121.5 MB, `arm64-v8a`).
+>   * **Demo videos (2026-12-23):** Both 9:16 videos mastered to `D:\NGORAG\releases\` + uploaded to GitHub Release
+>     `v2.1.0` with `.srt` captions; compact `<4.5 MB` previews (`demo.mp4`, `demo_mobile.mp4`, `demo.gif`) and
+>     4-panel showcase strips (`showcase_mobile.jpg`, `showcase_web.jpg`) live in `docs/media/`.
+>   * **Tags on GitHub:** `v1.0.0`, `v1.1.0`, `v1.2.0`, `v2.0.0`, `mobile-v0.1.0-proto`, `v2.1.0`.
+>   * **GitHub profile README (`batestguy/batestguy`):** Updated DRLCA / Robolexi featured entry with new tools,
+>     deliverables, APK download link, and both 9:16 demo videos.
 >
-> * **Next session (two demo videos — waiting on owner's song & style):**
->   1. Owner provides **song/audio track**, **visual style** (aspect ratio, voiceover vs music + captions), and
->      **phone capture choice** (real Android phone running `Robolexi-phone-arm64.apk` preferred).
->   2. Record **Video 1 (Robolexi Phone App)** — splash, 5-lang onboarding, returning prompt, Airplane Mode offline
->      hybrid search, online 6-agent multimodal + news separation, NGOs, accessibility, About.
->   3. Record **Video 2 (Streamlit Web App)** — live URL, DRAC banner, offline-by-default citations, opt-in AI +
->      honest refusal, 5-lang live switch, WCAG 2.2 AA accessibility, About & 10-chat Flutterwave gate.
->   4. Highlight **why specialized RAG beats a general foundational LLM** (all 6 points scripted in
->      `docs/demo_videos_plan.md`).
->   5. *Reminder:* visually confirm Render finished rolling out `c146732` (and add `DEEPSEEK_API_KEY` on Render if
->      demonstrating live DeepSeek replies). Do **not** push `main` for docs-only updates (pushing redeploys Render).
+> * **Next optional improvements:**
+>   1. Visually verify live Render rollout shows latest `main` + consider setting `DEEPSEEK_MODEL=deepseek-chat` on
+>      Render (with `DEEPSEEK_API_KEY`) if serving live DeepSeek replies.
+>   2. Swap the mobile demo clip if a real Android phone recording in true Airplane Mode is captured later.
+>   3. Note: the two demo videos use *So Amazing* by Luther Vandross (copyrighted audio) — consider swapping to
+>      royalty-free audio before posting on platforms that mute copyrighted tracks.
 >
 > ---
 
