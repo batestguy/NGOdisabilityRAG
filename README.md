@@ -94,7 +94,7 @@ Every major milestone is tagged in git so changes and measured numbers trace dir
 | [`v1.1.0`](https://github.com/batestguy/NGOdisabilityRAG/releases/tag/v1.1.0) | **Retrieval Upgrades (Phase E)** | Budget expanded `3/6 → 4/12` + OOV synonym bridge. Held-out **`test` `recall_strict` improved `0.471 → 0.647`** (`test2`: `0.629`, `frozen-10`: `0.734`, `dev`: `0.613`), **0 false refusals**, refusal calibration **0 / 212**. |
 | [`v1.2.0`](https://github.com/batestguy/NGOdisabilityRAG/releases/tag/v1.2.0) | **Generation Evaluation (Phase G)** | Judge pass **23 / 23**, cross-turn drift **0 / 9**, **0 fabricated citation tags**, G6 **10 / 10** answered. |
 | [`v2.0.0`](https://github.com/batestguy/NGOdisabilityRAG/releases/tag/v2.0.0) | **Accessible Launch & Hygiene** | WCAG 2.2 AA audit (**0 axe issues across 33 views**), 20 verified NGOs, unverified WhatsApp removed, H7 counts-only telemetry, 4-lang UI (`EN/HA/IG/YO`), `src/ui_render.py` split, GitHub Actions CI. |
-| [`mobile-v0.1.0-proto`](https://github.com/batestguy/NGOdisabilityRAG/releases/tag/mobile-v0.1.0-proto) | **Robolexi Android & 6-Agent Prototype** | Corpus **v3** (adds Accessibility Regulations 2023), Kotlin + Jetpack Compose Android APK (`arm64-v8a`), on-device SQLite FTS5 + ONNX (`bge-small-en-v1.5`), 6-agent LangGraph + RapidOCR + FastAPI backend, HTML Phone Mode, isolated `[Web N]` news agent. |
+| [`mobile-v0.1.0-proto`](https://github.com/batestguy/NGOdisabilityRAG/releases/tag/mobile-v0.1.0-proto) | **Robolexi Android & 6-Agent Prototype** | Corpus **v3** (adds Accessibility Regulations 2023), Kotlin + Jetpack Compose Android APK (`arm64-v8a`), on-device SQLite FTS5 + ONNX (`bge-small-en-v1.5`), 6-agent **LangChain (`langchain-core`, `langchain-openai`) + LangGraph** + RapidOCR + FastAPI backend, HTML Phone Mode, isolated `[Web N]` news agent. |
 | [`v2.1.0`](https://github.com/batestguy/NGOdisabilityRAG/releases/tag/v2.1.0) | **5-Lang UI, DeepSeek & Release Demos** | **5 languages (`EN / PCM / HA / IG / YO`) + all 21 NGO descriptions translated** (`static/i18n.json`), 3-tab web layout (`Chat \| Help & NGOs \| About & Support`), stdlib DeepSeek alongside Gemini free tier (`requirements.txt` unchanged), transparent 10-chat Flutterwave support gate, Robolexi + **JJMB Data Science Hub × Impact Mosaic** branding, **two 9:16 demo videos + `.srt` captions + public APK release**. |
 
 ---
@@ -105,7 +105,7 @@ Every major milestone is tagged in git so changes and measured numbers trace dir
 |---|---|---|
 | **Legal corpus** | **v2** — Disability Act 2018, 1999 Constitution, 2020 Factsheet | **v3** — adds **Accessibility Regulations 2023** (221 chunks) |
 | **Offline legal search** | TF-IDF + OOV bridge (`k=4/doc, top_n=12`) | On-device **SQLite FTS5 + ONNX `bge-small-en-v1.5`** hybrid |
-| **Online AI options** | Opt-in stdlib DeepSeek + Gemini free tier | 6-agent LangGraph backend (DeepSeek + FAISS hybrid) |
+| **Online AI options** | Opt-in stdlib DeepSeek + Gemini free tier | 6-agent **LangChain + LangGraph** backend (DeepSeek + FAISS hybrid) |
 | **Photo / PDF OCR** | Not enabled on live free web tier | Local **RapidOCR / Vision** Intake Agent |
 | **Live court-case / news** | Not enabled on live web tier | Separate isolated **Recent Cases & News Agent** (`[Web N]`) |
 | **Languages** | `EN / PCM / HA / IG / YO` + 21 NGO descriptions | `EN / PCM / HA / IG / YO` + 21 NGO descriptions + onboarding |
@@ -130,15 +130,15 @@ Streamlit UI (app.py + src/ui_render.py)
 src/ui_i18n.py + static/i18n.json (5 languages) · src/telemetry.py (counts only)
 ```
 
-- **Core:** Python 3.11, Streamlit, scikit-learn (TF-IDF), pandas, numpy
-- **AI (opt-in):** DeepSeek API via Python stdlib `urllib` (zero extra deps) + Google Gemini free tier (`google-genai`)
-- **Quality & Ops:** Playwright + axe-core WCAG 2.2 AA audits, GitHub Actions CI, Render free tier
+- **Web App Runtime (`main`, plain Python — zero LangChain):** Python 3.11, Streamlit, scikit-learn (TF-IDF + OOV bridge), pandas, numpy, `streamlit-mic-recorder`, `SpeechRecognition`, Web Speech API (Naira-aware Read Aloud), DeepSeek API via Python stdlib `urllib` (zero extra deps), Google Gemini free tier (`google-genai`)
+- **Corpus & Local OCR Pipeline (`requirements-rag.txt`):** RapidOCR (`rapidocr_onnxruntime`), ONNX Runtime, OpenCV, PyMuPDF (`pymupdf`), pypdf, Pillow, BeautifulSoup
+- **Accessibility, Testing & Deployment:** Playwright + axe-core (WCAG 2.2 AA audit across 33 views), GitHub Actions CI, Render free tier
 
 ### Android App & 6-Agent Prototype (`proto/langgraph-mobile`)
 
-- **Android App:** Kotlin, Jetpack Compose, Material 3, SQLite FTS5, ONNX Runtime (`bge-small-en-v1.5` + WordPiece tokenizer), Android TTS/Speech, safe single-number dialer intents
-- **Multi-Agent Backend:** LangGraph 6-agent graph (`Intake OCR/Vision → Supervisor → Legal Agent → Citation Verifier → NGO Agent → isolated Recent Cases & News Agent`), RapidOCR/ONNX, FastAPI, FAISS, Google News RSS (`en-NG`)
-- **Demo Production:** Playwright headless phone-view capture, FFmpeg H.264/AAC mastering & `-14 LUFS` audio normalization, `.srt` captioning
+- **Android Phone App:** Kotlin, Jetpack Compose, Material 3, SQLite FTS5, ONNX Runtime (`bge-small-en-v1.5` + WordPiece tokenizer), Android TTS/Speech, safe single-number dialer intents
+- **6-Agent Multimodal Backend:** **LangChain** (`langchain-core`, `langchain-openai`), **LangGraph** (stateful 6-agent graph: `Intake OCR/Vision → Supervisor → Legal Agent → Citation Verifier → NGO Agent → isolated Recent Cases & News Agent`), DeepSeek, FAISS (`faiss-cpu`), FastEmbed, RapidOCR/ONNX, PyMuPDF, pypdf, FastAPI, Uvicorn, Pydantic, HTTPX, Google News RSS (`en-NG`)
+- **Demo Media Production:** Playwright headless phone-view capture, FFmpeg (`libx264`/AAC, `-14 LUFS` loudness normalization, `.srt` subtitles), Pillow
 
 ---
 
